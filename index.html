@@ -824,6 +824,41 @@ body.tr #trp{display:flex}
 #onl .emo.hidden{display:none}
 #onl .emo button{all:unset;cursor:pointer;font-size:max(20px,2.6cqw);line-height:1;padding:5px}
 #koerr{position:fixed;left:8px;right:8px;bottom:8px;z-index:999;background:#3a0b0e;color:#fff;border:1px solid #ff4b55;border-radius:8px;padding:8px 10px;font:12px system-ui,sans-serif}
+/* ===== v37: chat privado com o amigo (só na sala com amigo) ===== */
+#pcb{position:absolute;right:max(6px,1.2%);top:calc(max(6px,1.2%) + 42px);z-index:6;display:none;align-items:center;justify-content:center;width:34px;height:34px;padding:0;font-size:17px;line-height:1;border-radius:8px;background:rgba(8,8,8,.6);border:1.5px solid rgba(255,255,255,.55);color:#fff;touch-action:manipulation;cursor:pointer}
+#pcb i{position:absolute;right:-6px;top:-7px;min-width:16px;height:16px;padding:0 3px;box-sizing:border-box;border-radius:9px;background:#e50914;color:#fff;font:700 10px/16px system-ui,sans-serif;text-align:center;font-style:normal;display:none}
+#pcb i.on{display:block}
+#pcp{position:absolute;left:8px;bottom:8px;z-index:6;max-width:62%;display:none;padding:6px 10px;border-radius:10px;border-left:3px solid #34b8ff;background:rgba(8,10,16,.88);color:#fff;font:12px/1.35 system-ui,sans-serif;pointer-events:none;overflow-wrap:anywhere}
+#pcp.on{display:block}
+#pcp b{display:block;font:400 10px Bungee,Impact,sans-serif;color:#7fd3ff}
+#pcw{position:absolute;left:0;right:0;bottom:0;z-index:7;height:min(50%,270px);display:flex;flex-direction:column;box-sizing:border-box;background:rgba(8,10,16,.94);border-top:2px solid #34b8ff;border-radius:12px 12px 14px 14px;color:#fff;font:13px/1.4 system-ui,sans-serif;text-align:left}
+#pcw .pch{flex:none;display:flex;align-items:center;gap:8px;padding:6px 8px 4px 10px;font:400 12px Bungee,Impact,sans-serif;color:#7fd3ff}
+#pcw .pch b{flex:1;min-width:0;font:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pcw .pch button{width:28px;height:28px;padding:0;border-radius:8px;font-size:13px;border:1.5px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1)}
+#pcw .pcl{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:5px;padding:2px 10px}
+#pcw .pcx{align-self:flex-start;max-width:82%;padding:5px 9px;border-radius:10px;border-left:3px solid #34b8ff;background:rgba(52,184,255,.14);overflow-wrap:anywhere}
+#pcw .pcx.my{align-self:flex-end;border-left-color:#ffd27b;background:rgba(255,210,123,.15)}
+#pcw .pcx.sys{align-self:center;max-width:96%;border:0;background:none;color:#9aa4b5;font-size:11px;text-align:center}
+#pcw .pcx b{display:block;font:400 9px Bungee,Impact,sans-serif;color:#7fd3ff}
+#pcw .pcx.my b{color:#ffd27b}
+#pcw .pce{flex:none;display:flex;flex-wrap:wrap;gap:2px;max-height:78px;overflow:auto;margin:4px 8px 0;padding:3px;background:#0d0d12;border:1px solid rgba(255,255,255,.2);border-radius:10px}
+#pcw .pce button{all:unset;cursor:pointer;font-size:20px;line-height:1;padding:4px}
+#pcw .pcr{flex:none;display:flex;gap:6px;padding:6px 8px 8px}
+#pcw .pcr input{flex:1;min-width:0;padding:7px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:#0d0d12;color:#fff;font:14px system-ui,sans-serif}
+#pcw .pcr button{flex:none;padding:6px 12px;border-radius:10px;font-size:12px;border:0;background:#1263d6;box-shadow:0 3px 0 #0a3a80;touch-action:manipulation}
+#pcw .pcr button.alt{background:#2a2a32;box-shadow:0 3px 0 #000;font-size:16px;padding:4px 9px}
+#pcw .pcr button:active{transform:translateY(2px)}
+#pcw .pcx.my{cursor:pointer}
+#pcw .pcx .pcd{display:none;margin-top:4px;padding:3px 9px;border-radius:8px;border:0;background:#b3121b;color:#fff;font:400 10px Bungee,Impact,sans-serif;touch-action:manipulation}
+#pcw .pcx.sel .pcd{display:inline-block}
+#pcw .pcx.stk{background:var(--sk,#1263d6);border-left-color:rgba(255,255,255,.7);text-align:center;min-width:84px;padding:4px 10px 6px}
+#pcw .pcx.stk i{display:block;font-style:normal;font-size:40px;line-height:1.15}
+#pcw .pcx.stk span{font:400 11px Bungee,Impact,sans-serif;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.5)}
+#pcw .pcx.stk b{color:#fff;opacity:.85}
+#pcw .pcs{flex:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:5px;max-height:104px;overflow:auto;margin:4px 8px 0;padding:5px;background:#0d0d12;border:1px solid rgba(255,255,255,.2);border-radius:10px}
+#pcw .pcs button{padding:3px 2px;border-radius:9px;border:0;background:var(--sk);color:#fff;line-height:1.1;touch-action:manipulation}
+#pcw .pcs button i{display:block;font-style:normal;font-size:24px}
+#pcw .pcs button span{display:block;font:400 8px Bungee,Impact,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -2543,6 +2578,7 @@ async function createRoom(m){
   const code=newCode(),ref=db.ref('rooms/'+code);
   if((await ref.child('h').get()).exists())continue;
   await ref.set({h:me.uid,m,t:TS(),hp:profile(m)});
+  if(m==='amigo')db.ref('pchat/'+code).remove().catch(()=>{});
   const s=session(code,true,m);ref.onDisconnect().remove();s.od.push(ref);
   watch(s,'gp','value',v=>{if(v.val()&&!s.other){s.other=readProfile(v.val());hostStart(s)}});
   link(s);return s;
@@ -2582,10 +2618,11 @@ function receive(s,j){
  if(M!==s||!j)return;let o;try{o=JSON.parse(j)}catch(e){return}
  if(o.n<=s.lastN)return;s.lastN=o.n;s.seen=Date.now();
  if(o.bye){gone(s);return}
+ if(o.c!=null||o.x!=null){pcIn(s,o);return}
  if(s.host){if(o.k!=null){s.rin=o.k;s.pend|=o.k}}else guestSnap(s,o);
 }
 function link(s){
- M=s;
+ M=s;pcStart(s);
  watch(s,s.host?'i':'s','value',v=>receive(s,v.val()));
  if(!window.RTCPeerConnection)return;
  try{
@@ -2605,7 +2642,8 @@ function link(s){
  }catch(e){}
 }
 function leave(){
- const s=M;if(!s)return;M=null;NREC=null;$('#ps').style.display='';
+ const s=M;if(!s)return;M=null;NREC=null;$('#ps').style.display='';pcStop();
+ if(s.host&&s.m==='amigo')db.ref('pchat/'+s.code).remove().catch(()=>{});
  s.subs.forEach(f=>f());
  s.od.forEach(r=>r.onDisconnect().cancel());
  if(s.q){db.ref('fila/'+s.m).transaction(v=>v&&v.u===me.uid?null:v);db.ref('fila/'+s.m).onDisconnect().cancel()}
@@ -2813,6 +2851,126 @@ async function boot(){
   loading=false;paint();
  });
 }
+/* ---------- v37: chat privado (só você e o amigo da sala) ---------- */
+/* Vale só para "Sala com amigo". Vai direto pelo WebRTC quando a conexão está aberta;
+   senão grava em pchat/<código> (só host e convidado leem), apagado quando o host sai.
+   Figurinha = mensagem "§N" (N = posição na lista STK). Apagar vale para os dois. */
+const wrapEl=$('.wrap'),cm=t=>String(t==null?'':t).replace(/[\u0000-\u001f]/g,'').trim().slice(0,120);
+const pcEmo='😀 😂 🤣 😎 😍 😅 😢 😭 😡 🤔 😱 👍 👎 👏 🙏 💪 👊 🥋 🔥 ⚡ 💥 🏆 👑 💀 🎮 👋'.split(' ');
+const STK=[['💥','K.O!','#c4070f'],['🥋','Hai!','#1263d6'],['😎','GG','#6a1b9a'],['🔥','Pegando fogo','#d84315'],['😂','Haha','#b58900'],['😡','Raiva','#9a0f17'],['😭','Chorando','#0277bd'],['👑','Rei do Dojo','#8d6e00'],['💪','Forte','#2e7d32'],['🏆','Campeão','#c76a00'],['😱','Uau','#00695c'],['👋','Oi','#455a64'],['🤝','Revanche?','#37474f'],['💀','Morri','#4a4a4a'],['⚡','Rápido','#a88800'],['👊','Soco','#ad1457']];
+const stkOf=m=>/^§\d{1,2}$/.test(m)&&STK[+m.slice(1)]||null;
+let PC=null;
+function pcBuild(){
+ const bt=el('button'),badge=el('i'),prev=el('div'),panel=el('div','hidden'),hd=el('div','pch'),ttl=el('b',null,'🔒 Chat privado'),x=el('button',null,'✕'),
+  list=el('div','pcl'),emo=el('div','pce hidden'),stk=el('div','pcs hidden'),row=el('div','pcr'),eb=el('button','alt','😀'),fb=el('button','alt','🎭'),inp=document.createElement('input'),sb=el('button',null,'Enviar');
+ bt.id='pcb';bt.type='button';bt.textContent='💬';bt.append(badge);bt.setAttribute('aria-label','Chat privado com o amigo');
+ prev.id='pcp';panel.id='pcw';
+ x.type=eb.type=fb.type=sb.type='button';x.setAttribute('aria-label','Fechar chat');eb.setAttribute('aria-label','Emojis');fb.setAttribute('aria-label','Figurinhas');
+ inp.type='text';inp.maxLength=120;inp.placeholder='Só o seu amigo vê…';inp.autocomplete='off';inp.enterKeyHint='send';
+ pcEmo.forEach(c=>{const b=el('button',null,c);b.type='button';b.onclick=()=>{if(inp.value.length+c.length<=120)inp.value+=c;inp.focus()};emo.appendChild(b)});
+ STK.forEach((t,n)=>{const b=el('button');b.type='button';b.style.setProperty('--sk',t[2]);b.append(el('i',null,t[0]),el('span',null,t[1]));b.setAttribute('aria-label','Figurinha '+t[1]);b.onclick=()=>{stk.classList.add('hidden');pcSend('§'+n)};stk.appendChild(b)});
+ hd.append(ttl,x);row.append(eb,fb,inp,sb);panel.append(hd,list,emo,stk,row);wrapEl.append(bt,prev,panel);
+ ['pointerdown','pointerup','touchstart','touchend','mousedown','mouseup','click','keydown','keyup','keypress','contextmenu'].forEach(t=>{bt.addEventListener(t,e=>e.stopPropagation());panel.addEventListener(t,e=>e.stopPropagation())});
+ PC={s:null,btn:bt,badge,prev,panel,ttl,list,emo,stk,inp,map:{},open:false,unread:0,last:0,t:0};
+ bt.onclick=()=>pcShow(!PC.open);x.onclick=()=>pcShow(false);
+ eb.onclick=()=>{stk.classList.add('hidden');emo.classList.toggle('hidden');list.scrollTop=1e6};
+ fb.onclick=()=>{emo.classList.add('hidden');stk.classList.toggle('hidden');list.scrollTop=1e6};
+ sb.onclick=pcSay;inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();pcSay()}});
+}
+function pcBadge(){PC.badge.textContent=PC.unread>9?'9+':PC.unread;PC.badge.classList.toggle('on',PC.unread>0)}
+function pcTrays(){PC.emo.classList.add('hidden');PC.stk.classList.add('hidden')}
+function pcShow(v){
+ if(!PC||!PC.s)return;PC.open=v;PC.panel.classList.toggle('hidden',!v);
+ if(v){PC.unread=0;PC.prev.classList.remove('on');for(const k in K)K[k]=0;PC.list.scrollTop=1e6;setTimeout(()=>{if(PC.open)PC.inp.focus()},60)}
+ else{pcTrays();PC.inp.blur()}
+ pcBadge();
+}
+function pcPaint(){
+ if(!PC)return;const on=!!PC.s&&box.classList.contains('hidden');
+ PC.btn.style.display=on?'flex':'none';
+ if(!on){PC.open=false;PC.panel.classList.add('hidden');PC.prev.classList.remove('on')}
+}
+function pcLine(cls,name,text,id,mine,s){
+ const t=stkOf(text),d=el('div','pcx'+(cls?' '+cls:'')+(t?' stk':''));
+ if(name)d.append(el('b',null,name));
+ if(t){d.style.setProperty('--sk',t[2]);d.append(el('i',null,t[0]),el('span',null,t[1]))}else d.append(el('span',null,text));
+ if(id){
+  d.dataset.id=id;PC.map[id]=d;
+  if(mine){
+   const del=el('button','pcd','🗑 Apagar');del.type='button';del.onclick=e=>{e.stopPropagation();pcDel(id,s)};
+   d.dataset.mine='1';d.append(del);d.onclick=e=>{if(!e.target.closest('.pcd'))d.classList.toggle('sel')};
+  }
+ }
+ PC.list.appendChild(d);
+ while(PC.list.children.length>40){const f=PC.list.firstChild;if(f.dataset.id)delete PC.map[f.dataset.id];f.remove()}
+ PC.list.scrollTop=1e6;
+}
+const pcFriend=s=>(s.other&&s.other.n)||'Amigo';
+function pcAdd(mine,text,s,id){
+ if(!PC||PC.s!==s)return;
+ if(id&&PC.map[id])return;
+ pcLine(mine?'my':'',mine?'Você':pcFriend(s),text,id,mine,s);
+ if(mine||PC.open)return;
+ PC.unread++;pcBadge();
+ const t=stkOf(text);
+ PC.prev.textContent='';PC.prev.append(el('b',null,pcFriend(s)),t?'Figurinha '+t[0]+' '+t[1]:text);PC.prev.classList.add('on');
+ clearTimeout(PC.t);PC.t=setTimeout(()=>PC.prev&&PC.prev.classList.remove('on'),4500);
+}
+/* tira da tela; "mine" evita que o amigo apague as SUAS mensagens à força */
+function pcDrop(id,fromFriend){
+ if(!PC)return;const d=PC.map[id];if(!d)return;
+ if(fromFriend&&d.dataset.mine)return;
+ delete PC.map[id];d.remove();
+}
+function pcDel(id,s){
+ if(!PC||PC.s!==s)return;
+ pcDrop(id,false);
+ if(s.dc&&s.dc.readyState==='open')send(s,{x:id});
+ db.ref('pchat/'+s.code+'/'+id).remove().catch(()=>{});
+}
+function pcIn(s,o){
+ if(o.x!=null){pcDrop(String(o.x).slice(0,40),true);return}
+ const m=cm(o.c);if(m)pcAdd(false,m,s,String(o.i||'').slice(0,40)||undefined);
+}
+function pcStart(s){
+ if(s.m!=='amigo')return;
+ if(!PC)pcBuild();
+ PC.s=s;PC.map={};PC.list.textContent='';PC.unread=0;PC.open=false;PC.panel.classList.add('hidden');pcTrays();PC.prev.classList.remove('on');pcBadge();
+ PC.ttl.textContent='🔒 Chat privado';
+ PC.list.appendChild(Object.assign(el('div','pcx sys'),{textContent:'Conversa só entre você e o seu amigo. Toque na sua mensagem para apagar. Some quando a sala fecha.'}));
+ pcPaint();
+ try{
+  const q=db.ref('pchat/'+s.code).limitToLast(30);
+  const fn=v=>{const o=v.val()||{},m=cm(o.m);if(m)pcAdd(!!me&&o.u===me.uid,m,s,v.key)};
+  const rm=v=>pcDrop(v.key,true);
+  q.on('child_added',fn,()=>{if(PC&&PC.s===s)pcLine('sys','','O banco não deixou ler o chat privado. Veja as regras em pchat/$code.')});
+  q.on('child_removed',rm);
+  s.subs.push(()=>{q.off('child_added',fn);q.off('child_removed',rm)});
+ }catch(e){}
+}
+function pcStop(){
+ if(!PC)return;
+ clearTimeout(PC.t);PC.s=null;PC.map={};PC.open=false;PC.unread=0;PC.inp.blur();PC.inp.value='';
+ PC.panel.classList.add('hidden');PC.prev.classList.remove('on');PC.btn.style.display='none';
+}
+async function pcSend(m){
+ const s=PC&&PC.s;if(!s||!m||!me)return false;
+ const now=Date.now();if(now-PC.last<700)return false;PC.last=now;
+ if(s.dc&&s.dc.readyState==='open'){
+  const id=me.uid.slice(0,5)+now.toString(36)+Math.random().toString(36).slice(2,5);
+  send(s,{c:m,i:id});pcAdd(true,m,s,id);return true;
+ }
+ try{await db.ref('pchat/'+s.code).push({u:me.uid,m,t:TS()});return true}
+ catch(e){if(PC&&PC.s===s)toast('Não consegui mandar. Confira as regras do banco.');return false}
+}
+async function pcSay(){
+ if(!PC||!PC.s)return;const old=PC.inp.value,m=cm(old);if(!m)return;
+ PC.inp.value='';pcTrays();
+ if(!await pcSend(m)&&PC&&PC.s&&!PC.inp.value)PC.inp.value=old;
+}
+const _o2=onlOpen;onlOpen=function(){_o2();pcPaint()};
+const _c2=onlClose;onlClose=function(){_c2();pcPaint()};
+
 boot();
 })();
 </script>
