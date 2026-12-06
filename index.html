@@ -811,6 +811,19 @@ body.tr #trp{display:flex}
 #onl .rmw p{margin:0;text-align:center}
 #onl .rk div{flex:none}
 #onl .rk em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#onl .qt{font:400 max(9px,1.1cqw) system-ui,sans-serif;color:#b6f7c1;margin-left:auto;margin-right:1.2cqw;white-space:nowrap}
+#onl .oh b{flex:1}
+#onl .cm:not(.sys){display:flex;gap:.8cqw;align-items:flex-start}
+#onl .cm.my:not(.sys){flex-direction:row-reverse}
+#onl .av{flex:none;width:max(26px,4cqw);height:max(26px,4cqw);border-radius:50%;overflow:hidden;border:1.5px solid #34b8ff;background:#0a0e16;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:max(14px,2.2cqw)}
+#onl .av img{width:100%;height:100%;object-fit:cover;object-position:center top}
+#onl .cm u{text-decoration:none;margin-left:.8cqw;color:#ffd27b}
+#onl .cm span{display:block}
+#onl .cr .emb{flex:none;padding:.4cqw 1.2cqw;font-size:max(16px,2cqw)}
+#onl .emo{flex:none;display:flex;flex-wrap:wrap;gap:2px;max-height:max(72px,11cqw);overflow:auto;margin-top:.6cqw;background:#0d0d12;border:1px solid rgba(255,255,255,.2);border-radius:1cqw;padding:4px}
+#onl .emo.hidden{display:none}
+#onl .emo button{all:unset;cursor:pointer;font-size:max(20px,2.6cqw);line-height:1;padding:5px}
+#koerr{position:fixed;left:8px;right:8px;bottom:8px;z-index:999;background:#3a0b0e;color:#fff;border:1px solid #ff4b55;border-radius:8px;padding:8px 10px;font:12px system-ui,sans-serif}
 </style>
 </head>
 <body>
@@ -2405,14 +2418,14 @@ function paint(){
  const on=!!me&&ready;
  stat.textContent=on?'● Online':'● Offline';stat.classList.toggle('ok',on);dot_.classList.toggle('ok',on);
  box.classList.toggle('out',!on);
- chatIn.disabled=chatBt.disabled=!on;
+ chatIn.disabled=chatBt.disabled=emoBt.disabled=!on;
  note.textContent='';
  if(!SET){note.textContent='Falta preencher o arquivo firebase-config.js para ativar o modo online.';return}
  if(!on)return;
  $('#onpn').textContent=myName();
  note.append('Conectado como '+myName()+(me.isAnonymous?' (visitante) · ':' · '));
  if(me.isAnonymous){const a=el('a',null,'Criar conta');a.onclick=()=>{box.classList.add('out');lmsg('Crie a conta para não perder o progresso.')};note.append(a,' · ')}
- const o=el('a',null,'Sair');o.onclick=async()=>{if(me.isAnonymous&&!confirm('Visitante não consegue voltar para esta conta. Sair mesmo?'))return;await upload();leave();auth.signOut()};note.append(o);
+ const o=el('a',null,'Sair');o.onclick=async()=>{if(me.isAnonymous&&!confirm('Visitante não consegue voltar para esta conta. Sair mesmo?'))return;await upload();leave();await presStop();auth.signOut()};note.append(o);
 }
 
 /* ---------- progresso na nuvem (ouro, gemas, itens) ---------- */
@@ -2434,19 +2447,46 @@ async function sync(){
  localStorage.setItem('dojo_uid',me.uid);return true;
 }
 
+/* ---------- jogadores online ---------- */
+/* usa fila/presenca, que as regras já publicadas permitem (não precisa mudar o banco) */
+const count=el('span','qt');stat.after(count);
+let prRef=null,prQ=null,prConn=null;
+function presStart(){
+ presStop();
+ prConn=db.ref('.info/connected');
+ prConn.on('value',prOn);
+ prQ=db.ref('fila/presenca');
+ prQ.on('value',prCount,()=>{count.textContent=''});
+}
+function prOn(v){if(v.val()===false||!me)return;if(prRef)prRef.remove().catch(()=>{});prRef=db.ref('fila/presenca').push();prRef.onDisconnect().remove();prRef.set(me.uid).catch(()=>{})}
+function prCount(v){const n=new Set(Object.values(v.val()||{})).size;count.textContent=n?'👥 '+n+' online':''}
+async function presStop(){
+ if(prConn){prConn.off('value',prOn);prConn=null}
+ if(prQ){prQ.off('value',prCount);prQ=null}
+ count.textContent='';
+ if(prRef){const r=prRef;prRef=null;r.onDisconnect().cancel();try{await r.remove()}catch(e){}}
+}
+
 /* ---------- chat ---------- */
+const face=id=>{const f=el('i','av');if(Number.isInteger(id)&&((id>=0&&id<30)||(id>=100&&id<110)))f.innerHTML=prtImg(id,'avi');else f.textContent='🥷';return f};
+const emoBar=el('div','emo hidden'),emoBt=el('button','alt emb','😀');emoBt.type='button';emoBt.setAttribute('aria-label','Emojis');
+'😀 😂 🤣 😎 😍 😅 😢 😭 😡 🤔 😱 🥱 👍 👎 👏 🙏 💪 👊 🥋 🥷 🔥 ⚡ 💥 🏆 👑 💎 ❤️ 💀 🎮 👋'.split(' ').forEach(c=>{const b=el('button',null,c);b.type='button';b.onclick=()=>{if(chatIn.value.length+c.length<=120)chatIn.value+=c};emoBar.appendChild(b)});
+chatIn.parentNode.before(emoBar);chatIn.parentNode.insertBefore(emoBt,chatIn);chatIn.maxLength=120;
+emoBt.onclick=()=>{emoBar.classList.toggle('hidden');chatBox.scrollTop=1e6};
 let chatQ=null;
 function chatStart(){
  chatStop();chatBox.textContent='';
- const sys=el('div','cm');sys.append(el('b',null,'Sistema'),'Chat global do Dojo. Seja respeitoso e não compartilhe dados pessoais.');chatBox.appendChild(sys);
+ const sys=el('div','cm sys');sys.append(el('b',null,'Sistema'),'Chat global do Dojo. Seja respeitoso e não compartilhe dados pessoais.');chatBox.appendChild(sys);
  chatQ=db.ref('chat').limitToLast(40);
- chatQ.on('child_added',s=>{const v=s.val()||{},d=el('div','cm'+(v.u===me.uid?' my':''));d.append(el('b',null,String(v.n||'?')),String(v.m||''));chatBox.appendChild(d);while(chatBox.children.length>60)chatBox.firstChild.remove();chatBox.scrollTop=1e6},()=>toast('Sem acesso ao chat. Confira as regras do banco.'));
+ chatQ.on('child_added',s=>{const v=s.val()||{},d=el('div','cm'+(me&&v.u===me.uid?' my':'')),tx=el('div'),hd=el('b',null,String(v.n||'?'));
+  if(Number.isInteger(v.l)&&v.l>=1&&v.l<=100)hd.append(el('u',null,'Nv '+v.l));
+  tx.append(hd,el('span',null,String(v.m||'')));d.append(face(v.p),tx);chatBox.appendChild(d);while(chatBox.children.length>60)chatBox.firstChild.remove();chatBox.scrollTop=1e6},()=>toast('Sem acesso ao chat. Confira as regras do banco.'));
 }
 function chatStop(){if(chatQ){chatQ.off();chatQ=null}}
 async function say(){
  const m=chatIn.value.trim().slice(0,120);if(!m||!me)return;chatIn.value='';
- const id=db.ref('chat').push().key;
- try{await db.ref().update({['chat/'+id]:{u:me.uid,n:myName(),m,t:TS()},['chatAt/'+me.uid]:TS()})}
+ const id=db.ref('chat').push().key;emoBar.classList.add('hidden');
+ try{await db.ref().update({['chat/'+id]:{u:me.uid,n:myName(),m,t:TS(),p:prtCur(),l:lv()},['chatAt/'+me.uid]:TS()})}
  catch(e){chatIn.value=m;toast('Espere um instante antes de enviar outra.')}
 }
 chatBt.onclick=say;chatIn.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')say()});
@@ -2683,7 +2723,8 @@ ui=function(n){if(n&&M&&M.live){quit();mode=1}_ui(n)};
 
 /* ---------- botões de luta ---------- */
 let busy_=false;
-const guard=fn=>async()=>{if(busy_||!me||!ready)return;busy_=true;try{await fn()}catch(e){leave();toast('Erro de conexão. Confira a internet e as regras do banco.')}busy_=false};
+let turn=0;
+const guard=fn=>async()=>{if(busy_||!me||!ready)return;busy_=true;const t=++turn;const w=setTimeout(()=>{if(busy_&&t===turn){busy_=false;leave();toast('A conexão demorou demais. Tente de novo.')}},15000);try{await fn()}catch(e){leave();toast('Erro de conexão. Confira a internet e as regras do banco.')}clearTimeout(w);if(t===turn)busy_=false};
 async function quick(m){
  if(M)leave();
  waiting(m==='rank'?'Ranqueada':'Luta rápida','…','Procurando adversário.');
@@ -2707,10 +2748,21 @@ room.addEventListener('click',e=>{const r=e.target.closest('[data-r]');if(!r)ret
 
 box.addEventListener('click',e=>{const t=e.target.closest('[data-ot]');if(t&&t.dataset.ot==='rank')rankShow();if(t&&t.dataset.ot==='chat')chatBox.scrollTop=1e6});
 const _open=onlOpen;
-onlOpen=function(){_open();paint()};
+onlOpen=function(){
+ try{_open()}catch(e){onlOn=1;box.classList.remove('hidden');showErr(e.message)}
+ emoBar.classList.add('hidden');
+ try{paint()}catch(e){showErr(e.message)}
+};
 $('#onb').onclick=()=>onlOpen();
 const _close=onlClose;
-onlClose=function(){if(M&&!M.live)leave();_close()};
+onlClose=function(){
+ if(document.activeElement&&box.contains(document.activeElement))document.activeElement.blur();
+ try{if(M&&!M.live)leave()}catch(e){M=null;showErr(e.message)}
+ busy_=false;_close()};
+/* mostra o erro na tela para dar para tirar print */
+function showErr(m){let d=$('#koerr');if(!d){d=el('div');d.id='koerr';d.onclick=()=>d.remove();document.body.appendChild(d)}d.textContent='Erro: '+m+' (tire um print · toque para fechar)'}
+addEventListener('error',e=>{if(e.message)showErr(e.message+' @'+e.lineno)});
+addEventListener('unhandledrejection',e=>showErr(String(e.reason&&e.reason.message||e.reason)));
 $('#onlx').onclick=()=>onlClose();
 
 /* ---------- login ---------- */
@@ -2743,9 +2795,9 @@ async function boot(){
   db.ref('.info/connected').on('value',v=>{net=v.val()!==false});
  }catch(e){note.textContent='Sem conexão com o Firebase. Confira a internet e o firebase-config.js.';return}
  auth.onAuthStateChanged(async u=>{
-  me=u;ready=false;chatStop();paint();
+  me=u;ready=false;chatStop();presStop();paint();
   if(!u||loading)return;loading=true;
-  try{if(await sync()){ready=true;await upload();chatStart()}}
+  try{if(await sync()){ready=true;await upload();chatStart();presStart()}}
   catch(e){lmsg('Entrei, mas não consegui ler o banco. Confira as regras.')}
   loading=false;paint();
  });
