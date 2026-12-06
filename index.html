@@ -817,7 +817,7 @@ body.tr #trp{display:flex}
 #onl .cm.my:not(.sys){flex-direction:row-reverse}
 #onl .av{flex:none;width:max(26px,4cqw);height:max(26px,4cqw);border-radius:50%;overflow:hidden;border:1.5px solid #34b8ff;background:#0a0e16;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:max(14px,2.2cqw)}
 #onl .av img{width:100%;height:100%;object-fit:cover;object-position:center top}
-#onl .cm u{text-decoration:none;margin-left:.8cqw;color:#ffd27b}
+#onl .cm u{text-decoration:none;display:inline-block;margin-left:.8cqw;padding:.1cqw .7cqw;border-radius:999px;background:#ffd27b;color:#1a1208}
 #onl .cm span{display:block}
 #onl .cr .emb{flex:none;padding:.4cqw 1.2cqw;font-size:max(16px,2cqw)}
 #onl .emo{flex:none;display:flex;flex-wrap:wrap;gap:2px;max-height:max(72px,11cqw);overflow:auto;margin-top:.6cqw;background:#0d0d12;border:1px solid rgba(255,255,255,.2);border-radius:1cqw;padding:4px}
@@ -2474,13 +2474,24 @@ const emoBar=el('div','emo hidden'),emoBt=el('button','alt emb','😀');emoBt.ty
 chatIn.parentNode.before(emoBar);chatIn.parentNode.insertBefore(emoBt,chatIn);chatIn.maxLength=120;
 emoBt.onclick=()=>{emoBar.classList.toggle('hidden');chatBox.scrollTop=1e6};
 let chatQ=null;
+const who={};
+/* retrato e nível de cada jogador: o meu é sempre o atual; o dos outros vem da última mensagem */
+function dress(uid){
+ const i=me&&uid===me.uid?{p:prtCur(),l:lv()}:who[uid];if(!i)return;
+ chatBox.querySelectorAll('.cm[data-u]').forEach(d=>{if(d.dataset.u!==uid)return;
+  if(d.dataset.k===i.p+'|'+i.l)return;d.dataset.k=i.p+'|'+i.l;
+  d.querySelector('.av').replaceWith(face(i.p));
+  const hd=d.querySelector('b'),old=hd.querySelector('u');if(old)old.remove();
+  if(Number.isInteger(i.l)&&i.l>=1&&i.l<=100)hd.append(el('u',null,'Nv '+i.l))});
+}
 function chatStart(){
  chatStop();chatBox.textContent='';
  const sys=el('div','cm sys');sys.append(el('b',null,'Sistema'),'Chat global do Dojo. Seja respeitoso e não compartilhe dados pessoais.');chatBox.appendChild(sys);
  chatQ=db.ref('chat').limitToLast(40);
- chatQ.on('child_added',s=>{const v=s.val()||{},d=el('div','cm'+(me&&v.u===me.uid?' my':'')),tx=el('div'),hd=el('b',null,String(v.n||'?'));
-  if(Number.isInteger(v.l)&&v.l>=1&&v.l<=100)hd.append(el('u',null,'Nv '+v.l));
-  tx.append(hd,el('span',null,String(v.m||'')));d.append(face(v.p),tx);chatBox.appendChild(d);while(chatBox.children.length>60)chatBox.firstChild.remove();chatBox.scrollTop=1e6},()=>toast('Sem acesso ao chat. Confira as regras do banco.'));
+ chatQ.on('child_added',s=>{const v=s.val()||{},d=el('div','cm'+(me&&v.u===me.uid?' my':'')),tx=el('div');
+  d.dataset.u=String(v.u||'');tx.append(el('b',null,String(v.n||'?')),el('span',null,String(v.m||'')));d.append(face(-1),tx);chatBox.appendChild(d);
+  if(v.p!=null||v.l!=null)who[d.dataset.u]={p:v.p,l:v.l};
+  dress(d.dataset.u);while(chatBox.children.length>60)chatBox.firstChild.remove();chatBox.scrollTop=1e6},()=>toast('Sem acesso ao chat. Confira as regras do banco.'));
 }
 function chatStop(){if(chatQ){chatQ.off();chatQ=null}}
 async function say(){
@@ -2499,7 +2510,7 @@ async function rankShow(){
   const list=[];(await db.ref('ranking').orderByChild('p').limitToLast(50).get()).forEach(s=>{list.push(Object.assign({u:s.key},s.val()))});list.reverse();
   const mine=(await db.ref('ranking/'+me.uid).get()).val()||{p:0,w:0,l:0},pos=list.findIndex(r=>r.u===me.uid);
   rankBox.textContent='';
-  const row=(a,b,c,cls)=>{const d=el('div',cls);d.append(el('b',null,a),el('em',null,b),el('span',null,c));rankBox.appendChild(d)};
+  const row=(a,b,c,cls)=>{const d=el('div',cls);const em=el('em',null,b);if(cls==='me')em.id='onme';d.append(el('b',null,a),em,el('span',null,c));rankBox.appendChild(d)};
   row(pos<0?'—':pos+1,myName(),mine.p+' pts · '+mine.w+'V '+mine.l+'D','me');
   list.forEach((r,i)=>row(i+1,String(r.n||'?'),(r.p|0)+' pts'));
   if(!list.length)row('1','Ninguém ainda. Jogue uma ranqueada!','—');
@@ -2751,7 +2762,7 @@ const _open=onlOpen;
 onlOpen=function(){
  try{_open()}catch(e){onlOn=1;box.classList.remove('hidden');showErr(e.message)}
  emoBar.classList.add('hidden');
- try{paint()}catch(e){showErr(e.message)}
+ try{paint();if(me&&ready){dress(me.uid);$('#onp small').textContent='Nível '+lv()}}catch(e){showErr(e.message)}
 };
 $('#onb').onclick=()=>onlOpen();
 const _close=onlClose;
@@ -2797,7 +2808,7 @@ async function boot(){
  auth.onAuthStateChanged(async u=>{
   me=u;ready=false;chatStop();presStop();paint();
   if(!u||loading)return;loading=true;
-  try{if(await sync()){ready=true;await upload();chatStart();presStart()}}
+  try{if(await sync()){ready=true;await upload();chatStart();presStart();$('#onp small').textContent='Nível '+lv()}}
   catch(e){lmsg('Entrei, mas não consegui ler o banco. Confira as regras.')}
   loading=false;paint();
  });
