@@ -848,6 +848,9 @@ body.tr #trp{display:flex}
 #pcw .pcr button{flex:none;padding:6px 12px;border-radius:10px;font-size:12px;border:0;background:#1263d6;box-shadow:0 3px 0 #0a3a80;touch-action:manipulation}
 #pcw .pcr button.alt{background:#2a2a32;box-shadow:0 3px 0 #000;font-size:16px;padding:4px 9px}
 #pcw .pcr button:active{transform:translateY(2px)}
+#onl .cm.my:not(.sys){cursor:pointer}
+#onl .cm .cdl{display:none;margin-top:.5cqw;padding:.4cqw 1.2cqw;font-size:max(9px,1.2cqw);--k1:#d11a24;--k2:#8f0a12;--ksh:#4a0509}
+#onl .cm.sel .cdl{display:inline-block}
 #pcw .pcx.my{cursor:pointer}
 #pcw .pcx .pcd{display:none;margin-top:4px;padding:3px 9px;border-radius:8px;border:0;background:#b3121b;color:#fff;font:400 10px Bungee,Impact,sans-serif;touch-action:manipulation}
 #pcw .pcx.sel .pcd{display:inline-block}
@@ -2524,9 +2527,13 @@ function chatStart(){
  const sys=el('div','cm sys');sys.append(el('b',null,'Sistema'),'Chat global do Dojo. Seja respeitoso e não compartilhe dados pessoais.');chatBox.appendChild(sys);
  chatQ=db.ref('chat').limitToLast(40);
  chatQ.on('child_added',s=>{const v=s.val()||{},d=el('div','cm'+(me&&v.u===me.uid?' my':'')),tx=el('div');
-  d.dataset.u=String(v.u||'');tx.append(el('b',null,String(v.n||'?')),el('span',null,String(v.m||'')));d.append(face(-1),tx);chatBox.appendChild(d);
+  d.dataset.u=String(v.u||'');d.dataset.k=s.key;tx.append(el('b',null,String(v.n||'?')),el('span',null,String(v.m||'')));d.append(face(-1),tx);chatBox.appendChild(d);
+  if(me&&v.u===me.uid){const x=el('button','cdl','🗑 Apagar');x.type='button';tx.append(x);
+   d.addEventListener('click',e=>{if(e.target.closest('.cdl'))return;d.classList.toggle('sel')});
+   x.onclick=async e=>{e.stopPropagation();try{await db.ref('chat/'+s.key).remove()}catch(err){toast('Não deu para apagar. Atualize as regras do banco.')}}}
   if(v.p!=null||v.l!=null)who[d.dataset.u]={p:v.p,l:v.l};
   dress(d.dataset.u);while(chatBox.children.length>60)chatBox.firstChild.remove();chatBox.scrollTop=1e6},()=>toast('Sem acesso ao chat. Confira as regras do banco.'));
+ chatQ.on('child_removed',s=>{chatBox.querySelectorAll('.cm[data-k]').forEach(d=>{if(d.dataset.k===s.key)d.remove()})});
 }
 function chatStop(){if(chatQ){chatQ.off();chatQ=null}}
 async function say(){
