@@ -2517,7 +2517,7 @@ const who={};
 function dress(uid){
  const i=me&&uid===me.uid?{p:prtCur(),l:lv()}:who[uid];if(!i)return;
  chatBox.querySelectorAll('.cm[data-u]').forEach(d=>{if(d.dataset.u!==uid)return;
-  if(d.dataset.k===i.p+'|'+i.l)return;d.dataset.k=i.p+'|'+i.l;
+  if(d.dataset.pk===i.p+'|'+i.l)return;d.dataset.pk=i.p+'|'+i.l;
   d.querySelector('.av').replaceWith(face(i.p));
   const hd=d.querySelector('b'),old=hd.querySelector('u');if(old)old.remove();
   if(Number.isInteger(i.l)&&i.l>=1&&i.l<=100)hd.append(el('u',null,'Nv '+i.l))});
