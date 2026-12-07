@@ -1182,6 +1182,7 @@ body.qv #onq{display:flex}
 <div class="acts"><button class="p" data-k="f">Soco</button><button class="k" data-k="g">Chute</button><button class="s" data-k="h">Super</button><button class="r" data-k="q">Rolar</button><button class="t" data-k="x">Rasteira</button><button class="w hidden" data-k="e">Arma</button></div>
 </div>
 <script>
+window.ROT=()=>matchMedia("(pointer:coarse) and (orientation:portrait)").matches;
 const cv=document.getElementById('c'),x=cv.getContext('2d');
 let W=900,RS=1,RSCAP=1.75,ipf=0;const H=500,GY=420;
 const K={};
@@ -2757,14 +2758,14 @@ setInterval(()=>document.body.classList.toggle('tr',mode===3&&!IDLE.includes(S)&
 function fitText(){document.querySelectorAll('#hub .grid').forEach(g=>{if(!g.clientWidth)return;const cq=E.hub.clientWidth/100,cards=[...g.querySelectorAll('.card')];let f=Math.max(9,2.2*cq),is=Math.max(22,7*cq);const ok=()=>cards.every(c=>{const b=c.querySelector('b'),sm=c.querySelector('small');return c.scrollWidth<=c.clientWidth+1&&c.scrollHeight<=c.clientHeight+1&&b.scrollWidth<=b.clientWidth+1&&(!sm||sm.scrollWidth<=sm.clientWidth+1)});g.style.setProperty('--fs',f+'px');g.style.setProperty('--is',is+'px');let n=0;while(!ok()&&n++<120){f=Math.max(3.5,f-.25);is=Math.max(14,is-.4);g.style.setProperty('--fs',f+'px');g.style.setProperty('--is',is+'px');if(f<=3.5&&is<=14)break}})}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fitText());
 function layout(){
- const r=cv.getBoundingClientRect(),wr=wrapEl.getBoundingClientRect();
+ const R_=ROT(),r=R_?{left:cv.offsetLeft,top:cv.offsetTop,width:cv.offsetWidth,height:cv.offsetHeight}:cv.getBoundingClientRect(),wr=R_?{left:0,top:0}:wrapEl.getBoundingClientRect();
  let cw=r.width,ch=cw*H/W;if(ch>r.height&&r.height>0){ch=r.height;cw=ch*W/H}
  const k=cw/W,cx=r.left-wr.left+(r.width-cw)/2,cy=r.top-wr.top+(r.height-ch)/2;
  const sc=Math.min(W/1400,H/788),iw=1400*sc,ih=788*sc,s=wrapEl.style;
  s.setProperty('--sx',(cx+(W-iw)/2*k)+'px');s.setProperty('--sy',(cy+(H-ih)/2*k)+'px');
  s.setProperty('--sw',iw*k+'px');s.setProperty('--sh',ih*k+'px');fitText();
 }
-function fit(){W=innerWidth>innerHeight?Math.round(Math.max(900,Math.min(1800,500*innerWidth/innerHeight))):900;const dpr=window.devicePixelRatio||1,cssW=Math.min(innerWidth,innerHeight*W/500);RS=Math.max(1,Math.min(RSCAP,dpr*cssW/W));if(W*RS*500*RS>2.3e6)RS=Math.max(1,Math.sqrt(2.3e6/(W*500)));RS=Math.round(RS*100)/100;cv.width=Math.round(W*RS);cv.height=Math.round(500*RS);cv.style.aspectRatio=W+'/500';layout()}
+function fit(){const IW=ROT()?innerHeight:innerWidth,IH=ROT()?innerWidth:innerHeight;W=IW>IH?Math.round(Math.max(900,Math.min(1800,500*IW/IH))):900;const dpr=window.devicePixelRatio||1,cssW=Math.min(IW,IH*W/500);RS=Math.max(1,Math.min(RSCAP,dpr*cssW/W));if(W*RS*500*RS>2.3e6)RS=Math.max(1,Math.sqrt(2.3e6/(W*500)));RS=Math.round(RS*100)/100;cv.width=Math.round(W*RS);cv.height=Math.round(500*RS);cv.style.aspectRatio=W+'/500';layout()}
 addEventListener('resize',fit);addEventListener('load',layout);if(window.ResizeObserver)new ResizeObserver(layout).observe(cv);fit();
 const fsb=document.getElementById('fs'),de=document.documentElement,rq=de.requestFullscreen||de.webkitRequestFullscreen;
 if(!rq)fsb.hidden=true;
@@ -2914,9 +2915,6 @@ ui('start');requestAnimationFrame(loop);
 /* um só selo de online */
 #onl .ob:has(.qt:not(:empty)) .st.ok{display:none}
 /* mais espaço no chat, ranking e salas */
-#onl:not(.out):has(.pp.insala:not(.hidden),.pp.in4:not(.hidden)) #onp{display:none!important}
-#onl:not(.out):has(.pp.insala:not(.hidden),.pp.in4:not(.hidden)) .ob{width:96cqw!important;margin:0 auto!important}
-#onl:not(.out):has(.pp.insala:not(.hidden),.pp.in4:not(.hidden)){justify-content:center!important;background:rgba(0,0,0,.84)!important}
 /* chat global */
 #onl .chd{flex:none;display:flex;align-items:center;justify-content:space-between;margin-bottom:.7cqw}
 #onl .chd .ph2{margin:0}
@@ -3101,6 +3099,23 @@ ui('start');requestAnimationFrame(loop);
 .gcf .gcb{display:flex;gap:10px}
 .gcf button{flex:1;min-width:0;padding:10px 8px;border:0;border-radius:10px;font:400 12px Bungee,Impact,sans-serif;color:#fff;background:#3a3a44;box-shadow:0 3px 0 #000;touch-action:manipulation}
 .gcf button.ok{background:#e50914;box-shadow:0 3px 0 #7a0509}
+#onl .pp[data-op=lutas].in4.tmin>.t4{display:none!important}
+#onl .pp[data-op=lutas].in4.tmin>.md{display:grid!important}
+#onl .pp[data-op=lutas].in4.tmin>.ph2{display:block!important}
+/* tela sempre deitada: com o celular em pé, o jogo gira 90° */
+@media (pointer:coarse) and (orientation:portrait){
+#rotHint{display:none!important}
+html,body{height:100%;overflow:hidden}
+body{padding:0;gap:0}
+.wrap{position:fixed!important;top:0;left:100vw;width:100dvh!important;height:100vw!important;max-width:none!important;transform:rotate(90deg);transform-origin:top left}
+.wrap canvas{width:100%;height:100%;max-width:none;object-fit:contain;border-radius:0;box-shadow:none}
+.bar{position:fixed;top:0;left:100vw;width:100dvh;display:flex;justify-content:center;flex-wrap:nowrap;max-width:none;gap:6px;transform-origin:top left;transform:rotate(90deg) translateY(calc(100vw - 100% - 8px));z-index:2}
+.bar button{padding:5px 10px;white-space:nowrap}
+#pad{position:fixed;top:0;left:100vw;right:auto;bottom:auto;width:100dvh;max-width:none;box-sizing:border-box;padding:0 16px;pointer-events:none;z-index:1;transform-origin:top left;transform:rotate(90deg) translateY(calc(100vw - 100% - 6px))}
+#pad>*{pointer-events:auto;opacity:.92}
+.dpad{--d:46px}.acts{--ps:.8}
+#trp{top:0;left:100vw;width:74px;transform-origin:top left;transform:rotate(90deg) translate(4px,16vw)}
+}
 </style>
 <script src="firebase-config.js"></script>
 <script>
@@ -4177,7 +4192,7 @@ function tnReport(s,won){
 let R4=null,t4busy=0;
 const t4=el('div','t4'),t4m=el('div','t4m'),t4r=el('div','t4r hidden');
 t4m.innerHTML='<p class="t4p">Até 4 lutadores na mesma sala, com chat. O dono começa as lutas: semifinais e final.</p><button type="button" data-q="new">Criar sala de 4</button><div class="rmj"><input type="text" id="t4i" maxlength="5" placeholder="CÓDIGO" autocapitalize="characters"><button type="button" class="alt" data-q="join">Entrar</button></div>';
-t4r.innerHTML='<div class="t4h"><div class="t4k"><small>SALA DE 4</small><b></b></div><span class="t4n"></span><button type="button" class="alt" data-q="cp">Copiar</button><button type="button" data-q="dx">Sair</button></div><div class="t4b"></div><div class="t4cw"><div class="t4l"></div><div class="t4e hidden"></div><div class="t4s2 hidden"></div><div class="t4cr"><button type="button" class="alt emb" data-q="emo">😀</button><button type="button" class="alt emb" data-q="stk">🎭</button><input type="text" maxlength="120" placeholder="Mensagem…" autocomplete="off" enterkeyhint="send"><button type="button" data-q="say">Enviar</button></div></div>';
+t4r.innerHTML='<div class="t4h"><div class="t4k"><small>SALA DE 4</small><b></b></div><span class="t4n"></span><button type="button" class="alt" data-q="cp">Copiar</button><button type="button" class="alt" data-q="min">Minimizar</button><button type="button" data-q="dx">Sair</button></div><div class="t4b"></div><div class="t4cw"><div class="t4l"></div><div class="t4e hidden"></div><div class="t4s2 hidden"></div><div class="t4cr"><button type="button" class="alt emb" data-q="emo">😀</button><button type="button" class="alt emb" data-q="stk">🎭</button><input type="text" maxlength="120" placeholder="Mensagem…" autocomplete="off" enterkeyhint="send"><button type="button" data-q="say">Enviar</button></div></div>';
 t4.append(t4m,t4r);
 const t4i=t4m.querySelector('input'),t4code=t4r.querySelector('.t4k b'),t4n=t4r.querySelector('.t4n'),t4dx=t4r.querySelector('[data-q=dx]'),t4b=t4r.querySelector('.t4b'),
  t4l=t4r.querySelector('.t4l'),t4e=t4r.querySelector('.t4e'),t4k=t4r.querySelector('.t4s2'),t4in=t4r.querySelector('.t4cr input');
@@ -4199,9 +4214,10 @@ async function r4Create(){
  return'Não consegui criar a sala. Tente de novo.';
 }
 /* torneio fica em Lutas; sala de 4 fica em Sala */
-function r4Place(paid){const lp=box.querySelector('[data-op=lutas]'),p=paid?lp:salaPane;p.appendChild(t4);salaPane.classList.remove('in4','t4on');lp.classList.remove('in4','t4on');p.classList.add('in4','t4on');
+function r4Place(paid){const lp=box.querySelector('[data-op=lutas]'),p=paid?lp:salaPane;r4Min(false);p.appendChild(t4);salaPane.classList.remove('in4','t4on');lp.classList.remove('in4','t4on');p.classList.add('in4','t4on');
  if(paid){tnf.classList.add('hidden')}else t4sg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.g==='4'))}
-function r4Unplace(){const lp=box.querySelector('[data-op=lutas]');lp.classList.remove('in4','t4on');salaPane.classList.remove('in4');if(t4.parentNode!==salaPane)salaPane.appendChild(t4)}
+function r4Min(on){const lp=box.querySelector('[data-op=lutas]');lp.classList.toggle('tmin',!!on);const s=tnBt.querySelector('span'),m=tnBt.querySelector('small');if(s)s.textContent=on?'Voltar ao torneio':'Torneios';if(m)m.textContent=on?'Você continua nele · '+(R4?R4.code:''):'4, 8 ou 16 lutadores · prêmio em gemas';if(on)onlTab('lutas')}
+function r4Unplace(){const lp=box.querySelector('[data-op=lutas]');lp.classList.remove('in4','t4on');r4Min(false);salaPane.classList.remove('in4');if(t4.parentNode!==salaPane)salaPane.appendChild(t4)}
 async function r4Enter(code,host,base){
  r4Stop();
  base=base||'salas4';const paid=base==='torneios';
@@ -4277,7 +4293,7 @@ function r4Say(txt){
 function r4Render(){
  const R=R4;if(!R)return;
  const n=Object.keys(R.mem).length;
- t4code.textContent=R.code;t4n.textContent=n+'/'+R.max;t4dx.textContent=R.host&&!R.paid?'Desfazer':R.host&&R.st==='lobby'?'Cancelar':'Sair';
+ t4code.textContent=R.code;t4n.textContent=n+'/'+R.max;t4r.querySelector('[data-q=min]').style.display=R.paid?'':'none';t4dx.textContent=R.host&&!R.paid?'Desfazer':R.host&&R.st==='lobby'?'Cancelar':'Sair';
  t4r.querySelector('.t4k small').textContent=R.paid?'🏆 '+R.title:'SALA DE 4';t4r.classList.toggle('big',R.max>8);t4r.classList.toggle('run',R.st==='torneio');
  salaPane.querySelector('.ph2').textContent='Sala com amigo';
  t4b.textContent='';t4b.append(R.st==='torneio'?r4Bracket(R):r4Lobby(R,n));
@@ -4381,6 +4397,7 @@ t4.addEventListener('click',async e=>{
   t4busy=0;return;
  }
  if(k==='cp'&&R){const t=R.code;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>toast('Código copiado: '+t),()=>toast('Código: '+t));else toast('Código: '+t)}
+ else if(k==='min'){if(R&&R.paid){r4Min(true);toast('Torneio minimizado. Toque em Voltar ao torneio.')}}
  else if(k==='dx'){if(R&&R.paid&&R.host&&R.st==='lobby')tnCancel(R);else{r4Stop();salaPane.querySelector('.ph2').textContent='Sala com amigo'}}
  else if((k==='ap'||k==='an')&&R&&R.host)R.ref.child('ar').set((R.ar+1+(k==='an'?1:NAR))%(NAR+1)-1).catch(()=>{});
  else if(k==='start')r4Start();
@@ -4391,7 +4408,7 @@ t4.addEventListener('click',async e=>{
  else if(k==='stk'){t4e.classList.add('hidden');t4k.classList.toggle('hidden');t4l.scrollTop=1e6}
 });
 const _ag2=again;
-again=function(){const t=!!(M&&M.tn&&mode===4);_ag2();if(t){try{onlTab(R4&&R4.paid?'lutas':'sala');r4Drive()}catch(e){}}};
+again=function(){const t=!!(M&&M.tn&&mode===4);_ag2();if(t){try{if(R4&&R4.paid)r4Min(false);onlTab(R4&&R4.paid?'lutas':'sala');r4Drive()}catch(e){}}};
 const _ps2=presStop;
 presStop=function(){try{r4Stop()}catch(e){}return _ps2()};
 
@@ -4583,7 +4600,7 @@ function tnForm(){
  tnf.replaceChildren(left,right);
 }
 function tnHide(){tnf.classList.add('hidden');fightsBox.classList.remove('hidden')}
-tnBt.onclick=()=>{if(!me||!ready)return;if(R4&&R4.paid){onlTab('lutas');return}tnForm();fightsBox.classList.add('hidden');tnf.classList.remove('hidden')};
+tnBt.onclick=()=>{if(!me||!ready)return;if(R4&&R4.paid){r4Min(false);onlTab('lutas');return}tnForm();fightsBox.classList.add('hidden');tnf.classList.remove('hidden')};
 function tnOpen(){tnHide();onlTab('lutas')}
 async function tnCreate(title){
  if(tnBusy||!me||!ready)return;
@@ -4649,7 +4666,7 @@ const emLive={};
 function emShow(side,i){
  if(emLive[side])emLive[side].remove();
  const d=el('div','emfly'),im=el('img');im.src=EMI[i];im.alt=EMN[i];d.append(im);wrapEl.append(d);emLive[side]=d;
- const cr=canvasEl.getBoundingClientRect(),wr=wrapEl.getBoundingClientRect(),f=side?B:A,
+ const cr=ROT()?{left:canvasEl.offsetLeft,top:canvasEl.offsetTop,width:canvasEl.offsetWidth,height:canvasEl.offsetHeight}:canvasEl.getBoundingClientRect(),wr=ROT()?{left:0,top:0}:wrapEl.getBoundingClientRect(),f=side?B:A,
   fx_=f&&Number.isFinite(f.x)?Math.max(.1,Math.min(.9,f.x/W)):(side?.75:.25);
  d.style.left=(cr.left-wr.left+cr.width*fx_)+'px';d.style.top=(cr.top-wr.top+cr.height*.2)+'px';
  setTimeout(()=>{d.remove();if(emLive[side]===d)delete emLive[side]},2600);
