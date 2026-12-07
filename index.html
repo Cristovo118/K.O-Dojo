@@ -3102,6 +3102,32 @@ ui('start');requestAnimationFrame(loop);
 #onl .pp[data-op=lutas].in4.tmin>.t4{display:none!important}
 #onl .pp[data-op=lutas].in4.tmin>.md{display:grid!important}
 #onl .pp[data-op=lutas].in4.tmin>.ph2{display:block!important}
+#onl .t4alt{display:none;flex-direction:column;gap:1cqw;padding:1.2cqw}
+#onl .t4alt input{flex:1;min-width:0;padding:.8cqw 1cqw;border-radius:1cqw;border:1px solid rgba(255,255,255,.2);background:#0d0d12;color:#fff;font:max(13px,1.6cqw) system-ui,sans-serif}
+#onl .t4alt button{font-size:max(10px,1.4cqw);padding:.9cqw 1.4cqw}
+#onl .pp.tnbusy.t4on:not(.insala) .t4alt{display:flex}
+/* cabeçalho de sala/torneio: botões embaixo, sem sobrepor */
+#onl .t4h{flex-wrap:wrap;row-gap:.6cqw}
+#onl .t4h .t4k{flex:1 1 55%;min-width:0}
+#onl .t4h .t4k small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#onl .t4h .t4k b{font-size:max(14px,2.2cqw);letter-spacing:.12em}
+#onl .t4h .t4n{flex:none}
+#onl .t4h button{flex:1 1 28%;min-width:0;white-space:nowrap;padding:.7cqw .6cqw;font-size:max(8px,1.15cqw)}
+#onl .t4cr{flex-wrap:wrap}
+#onl .t4cr input{order:-1;flex:1 1 100%}
+#onl .t4cr [data-q=say]{flex:1}
+/* sala 1x1 mais compacta */
+#onl .pp .sala .sch #pcw .pcr{flex-wrap:wrap}
+#onl .pp .sala .sch #pcw .pcr input{order:-1;flex:1 1 100%;min-width:0}
+#onl .pp .sala .sch #pcw .pcr button:last-child{flex:1}
+#onl .pp .sala .sp b{font-size:max(9px,1.2cqw);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#onl .pp .sala .sp small{font-size:max(8px,1cqw)}
+#onl .pp .sala .sv{position:relative;flex:none;margin:0 -.8cqw;transform:scale(.7);z-index:2}
+#onl .pp .sala .sp .av{width:max(30px,5cqw);height:max(30px,5cqw)}
+#onl .pp .sala .sh button{font-size:max(8px,1.05cqw)}
+/* janela das figurinhas menor */
+.mn>div.emp{width:min(340px,62%);max-height:70%;padding:10px}
+.emp>div{grid-template-columns:repeat(6,minmax(0,1fr))}
 /* tela sempre deitada: com o celular em pé, o jogo gira 90° */
 @media (pointer:coarse) and (orientation:portrait){
 #rotHint{display:none!important}
@@ -4201,6 +4227,13 @@ STK.forEach((t,n)=>{const b=el('button');b.type='button';b.style.setProperty('--
 [t4i,t4in].forEach(i=>['keydown','keyup'].forEach(t=>i.addEventListener(t,e=>{e.stopPropagation();if(t==='keydown'&&e.key==='Enter'&&i===t4in){e.preventDefault();r4Say()}})));
 const t4sg=el('div','sg4');t4sg.innerHTML='<button type="button" class="on" data-g="1">1 x 1</button><button type="button" data-g="4">Sala de 4</button>';
 salaPane.querySelector('.ph2').after(t4sg);salaPane.appendChild(t4);
+{const alt=el('div','t4alt'),ap=el('p','t4p','Você está em um torneio. Para usar a sala de 4, ele fica guardado: depois é só voltar pelo código.'),nb=el('button',null,'Criar sala de 4'),row=el('div','rmj'),ai=el('input'),jb=el('button','alt','Entrar');
+ nb.type=jb.type='button';ai.type='text';ai.maxLength=5;ai.placeholder='CÓDIGO';ai.autocapitalize='characters';
+ ['keydown','keyup'].forEach(k=>ai.addEventListener(k,e=>e.stopPropagation()));
+ const go=async fn=>{if(!(await gconfirm('Sair do torneio agora para entrar numa sala de 4? Você pode voltar depois pelo código.','Continuar','Ficar','Sala de 4')))return;r4Stop();salaPane.classList.add('t4on');fn()};
+ nb.onclick=()=>go(()=>t4m.querySelector('[data-q=new]').click());
+ jb.onclick=()=>{const c=ai.value;go(()=>{t4i.value=c;t4m.querySelector('[data-q=join]').click()})};
+ row.append(ai,jb);alt.append(ap,nb,row);salaPane.appendChild(alt)}
 t4sg.addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;t4sg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));salaPane.classList.toggle('t4on',b.dataset.g==='4')});
 
 async function r4Create(){
@@ -4214,10 +4247,10 @@ async function r4Create(){
  return'Não consegui criar a sala. Tente de novo.';
 }
 /* torneio fica em Lutas; sala de 4 fica em Sala */
-function r4Place(paid){const lp=box.querySelector('[data-op=lutas]'),p=paid?lp:salaPane;r4Min(false);p.appendChild(t4);salaPane.classList.remove('in4','t4on');lp.classList.remove('in4','t4on');p.classList.add('in4','t4on');
+function r4Place(paid){const lp=box.querySelector('[data-op=lutas]'),p=paid?lp:salaPane;r4Min(false);p.appendChild(t4);salaPane.classList.remove('in4','t4on');lp.classList.remove('in4','t4on');p.classList.add('in4','t4on');salaPane.classList.toggle('tnbusy',!!paid);
  if(paid){tnf.classList.add('hidden')}else t4sg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.g==='4'))}
 function r4Min(on){const lp=box.querySelector('[data-op=lutas]');lp.classList.toggle('tmin',!!on);const s=tnBt.querySelector('span'),m=tnBt.querySelector('small');if(s)s.textContent=on?'Voltar ao torneio':'Torneios';if(m)m.textContent=on?'Você continua nele · '+(R4?R4.code:''):'4, 8 ou 16 lutadores · prêmio em gemas';if(on)onlTab('lutas')}
-function r4Unplace(){const lp=box.querySelector('[data-op=lutas]');lp.classList.remove('in4','t4on');r4Min(false);salaPane.classList.remove('in4');if(t4.parentNode!==salaPane)salaPane.appendChild(t4)}
+function r4Unplace(){const lp=box.querySelector('[data-op=lutas]');lp.classList.remove('in4','t4on');salaPane.classList.remove('tnbusy');r4Min(false);salaPane.classList.remove('in4');if(t4.parentNode!==salaPane)salaPane.appendChild(t4)}
 async function r4Enter(code,host,base){
  r4Stop();
  base=base||'salas4';const paid=base==='torneios';
