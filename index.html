@@ -1103,6 +1103,23 @@ body.qv #onq{display:flex}
 /* ===== v43: janela encostada no botão de tela cheia, sem cobrir foto nem lutador ===== */
 #onl .ob,#onl.wide:not(.out) .ob{width:79cqw;margin-right:-4.6cqw}
 #onp{left:1.2cqw}
+
+/* ===== v44: design padrão (igual ao da Sala) em todas as abas, lutador sob o retrato, status no topo ===== */
+#onl,#onl.wide:not(.out){background:linear-gradient(90deg,rgba(6,4,6,.97) 0,rgba(6,4,6,.97) 21.5%,rgba(0,0,0,.84) 24.5%)}
+#onl.wide:not(.out):not(.dmon) #onp{display:flex}
+#onp{left:1.2cqw;top:4%;bottom:3%;width:19.4cqw;justify-content:flex-start;gap:.7cqw}
+#onp .pf2{width:11cqw;height:11cqw;flex:none}
+#onp b{max-width:19cqw}
+#onp small{flex:none}
+#onp img.fgt{flex:1 1 0;min-height:0;max-width:100%;width:auto;object-fit:contain;margin-top:.6cqw;filter:drop-shadow(0 .5cqw .8cqw rgba(0,0,0,.7))}
+#onl .oh .nt{display:inline!important;width:auto;margin:0 0 0 .8cqw;opacity:.85;text-align:left;white-space:nowrap;text-transform:none;letter-spacing:0;font:400 max(9px,1.25cqw) system-ui,sans-serif}
+#onl .oh .nt a{color:#7fd3ff;text-decoration:underline;cursor:pointer}
+#onl .dmc{justify-content:flex-start}
+#onl .dmc i{order:1;flex:none}
+#onl .dmc b{order:2;flex:none}
+#onl .dmc small{order:3;flex:none}
+#onl .dmc img.fgt{order:4;flex:1 1 0;min-height:0;max-height:none;width:auto;max-width:90%;object-fit:contain}
+#onl .dmc.he::after{order:5;flex:none}
 </style>
 </head>
 <body>
@@ -3499,7 +3516,7 @@ function friendClose(){
  if(DMoff){DMoff();DMoff=null}
  DMopen=null;dmTrays();dmi.value='';dmi.blur();
  dmw.classList.add('hidden');flist.classList.remove('hidden');fpan.firstChild.classList.remove('hidden');box.classList.remove('dmon');
- if(!box.querySelector('[data-ot=sala].on'))box.classList.remove('wide');
+
 }
 async function dmSend(m){
  const u=DMopen;if(!u||!m||!me)return false;
@@ -3545,7 +3562,7 @@ function friendsStop(){if(DMref){DMref.off();DMref=null}DMbox={};friendClose();d
 const _tab=onlTab;
 onlTab=function(t){
  _tab(t);friendClose();
- box.classList.toggle('wide',t==='sala');
+ box.classList.add('wide');
  if(t!=='sala'){safeUndock();if(t==='amigos')friendsPaint();return}
  if(!me||!ready||(M&&M.live))return;
  if(M&&M.m==='amigo'){salaShow(M);return}
@@ -3627,11 +3644,15 @@ const FT={};
 function fighterThumb(sty,o){
  const k=sty+'|'+JSON.stringify(o||{});if(FT[k])return FT[k];
  try{
-  const cv=document.createElement('canvas');cv.width=120;cv.height=150;const c=cv.getContext('2d');
+  const W_=320,H_=520,cv=document.createElement('canvas');cv.width=W_;cv.height=H_;const c=cv.getContext('2d');
   const f=mk(0,1,C1,sty,Object.assign(outfit(sty,0,{skin:2,hair:1,hc:'#1a1a1a'}),o||{}),effM(BASE),'#4aa3ff');
   anim(f,f);if(!f.J)return '';
-  const sc=1.7;drawFighter(c,f,60-sc*f.J.H[0],140-sc*f.J.H[1],sc);
-  return FT[k]=cv.toDataURL();
+  const sc=2;drawFighter(c,f,W_/2-sc*f.J.H[0],300-sc*f.J.H[1],sc);
+  const d=c.getImageData(0,0,W_,H_).data;let x0=W_,y0=H_,x1=-1,y1=-1;
+  for(let y=0;y<H_;y++)for(let x=0;x<W_;x++)if(d[(y*W_+x)*4+3]>8){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  if(x1<0)return '';
+  const w=x1-x0+1,h=y1-y0+1,t=document.createElement('canvas');t.width=w;t.height=h;t.getContext('2d').drawImage(cv,x0,y0,w,h,0,0,w,h);
+  return FT[k]=t.toDataURL();
  }catch(e){return ''}
 }
 function fgtPut(card,sty,o){
@@ -3662,6 +3683,10 @@ dmw.addEventListener('click',e=>{
  inviteFriend(f);
 });
 
+function onpFgt(){const p=$('#onp');let g=p.querySelector('img.fgt');if(!g){g=document.createElement('img');g.className='fgt';g.alt='';p.append(g)}
+ const u=Number.isInteger(P.fs)&&P.fs>=0?fighterThumb(P.fs,outfit(P.fs,1)):'';g.style.display=u?'':'none';if(u)g.src=u}
+const _o9=onlOpen;onlOpen=function(){_o9();try{onpFgt()}catch(e){}};
+box.querySelector('.oh b').appendChild(note);
 boot();
 })();
 </script>
