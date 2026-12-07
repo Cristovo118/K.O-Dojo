@@ -1120,6 +1120,25 @@ body.qv #onq{display:flex}
 #onl .dmc small{order:3;flex:none}
 #onl .dmc img.fgt{order:4;flex:1 1 0;min-height:0;max-height:none;width:auto;max-width:90%;object-fit:contain}
 #onl .dmc.he::after{order:5;flex:none}
+
+/* ===== v45: lutador de verdade (canvas) fora da janela, fundo do menu aparecendo, cabeçalho novo ===== */
+#onl,#onl.wide:not(.out){background:transparent}
+#onp,#onl.wide:not(.out):not(.dmon) #onp{bottom:auto;height:auto}
+#onp img.fgt,#onl .dmc img.fgt{display:none!important}
+#onl .dmc{justify-content:center}
+#onl .oh{gap:1.2cqw;flex-wrap:nowrap;align-items:center}
+#onl .oh>b{flex:1 1 auto;min-width:0;white-space:nowrap}
+#onl .ohr{flex:none;display:flex;align-items:center;gap:1cqw}
+#onl .oh .ohr .nt{display:flex!important;align-items:center;gap:.9cqw;width:auto;margin:0;opacity:1;white-space:nowrap}
+#onl .nt .who{color:#aeb8c9;font:400 max(9px,1.25cqw) system-ui,sans-serif}
+#onl .nt .who strong{color:#fff;font-weight:700}
+#onl .oh .nt button{width:auto;padding:.6cqw 1.5cqw;font-size:max(9px,1.15cqw);border-radius:999px}
+#onl .oh .nt button.sair{--k1:#ff5560;--k2:#b3141e;--ksh:#5a070c}
+#onl .oh #onlx{margin-left:.8cqw;flex:none}
+#onl .qt{display:inline-flex;align-items:center;gap:.7cqw;margin:0;padding:.45cqw 1.3cqw;border-radius:999px;background:rgba(75,220,110,.12);border:1px solid rgba(75,220,110,.55);color:#b6f7c1;font:400 max(9px,1.15cqw) Bungee,Impact,sans-serif;white-space:nowrap}
+#onl .qt:empty{display:none}
+#onl .qt .pd{display:block;flex:none;width:.85cqw;height:.85cqw;min-width:7px;min-height:7px;border-radius:50%;background:#4bdc6e;box-shadow:0 0 .8cqw #4bdc6e;animation:dotp 1.6s ease-in-out infinite}
+#onl .qt em{font-style:normal;color:#fff;font-size:max(12px,1.7cqw);line-height:1}
 </style>
 </head>
 <body>
@@ -2640,12 +2659,36 @@ function hud(){
  x.textAlign='center';x.fillStyle=clock<=10&&mode!==3?'#ff4a52':'#ffffff';x.font=(mode===3?'13px':'26px')+' Bungee,Impact,sans-serif';x.fillText(mode===3?'TREINO':Math.max(0,clock),W/2,mode===3?45:50);
  if(msg){const s=Math.min(1,.4+T/10);x.save();x.translate(W/2,230);x.scale(s,s);x.font='72px Bungee,Impact,sans-serif';x.textAlign='center';x.lineWidth=8;x.strokeStyle='#080808';x.strokeText(msg,0,0);x.fillStyle='#E50914';x.fillText(msg,0,0);if(sub){x.font='20px Bungee,Impact,sans-serif';x.fillStyle='#ffffff';x.fillText(sub,0,45)}x.restore()}
 }
+let hubFxV=null,hubOffK='',hubOffV=30;
+/* centro do corpo do lutador em relação ao ponto de apoio dele (medido uma vez) */
+function hubOff(){
+ const k=A.sty+'|'+JSON.stringify(A.o||{})+'|'+A.wid;
+ if(k===hubOffK)return hubOffV;
+ hubOffK=k;
+ try{
+  const cw=520,ch=520,cv_=document.createElement('canvas');cv_.width=cw;cv_.height=ch;const c=cv_.getContext('2d');
+  const f=mk(0,1,C1,A.sty,A.o,A.M,'#4aa3ff');f.wid=A.wid;
+  for(let i=0;i<40;i++)anim(f,f);
+  drawFighter(c,f,cw/2,450,1);
+  const d=c.getImageData(0,0,cw,ch).data;let x0=cw,x1=-1;
+  for(let yy=0;yy<ch;yy++)for(let xx=0;xx<cw;xx++)if(d[(yy*cw+xx)*4+3]>8){if(xx<x0)x0=xx;if(xx>x1)x1=xx}
+  if(x1>=0)hubOffV=(x0+x1)/2-cw/2;
+ }catch(e){}
+ return hubOffV;
+}
+/* x do lutador no menu: normal = 15% da tela; com o online aberto = no meio da área livre à esquerda da janela */
+function hubFx(iw){
+ const L=(W-iw)/2,idle=L+iw*.15,t=onlOn?L+iw*.108-1.45*hubOff():idle;
+ hubFxV=hubFxV==null?idle:hubFxV+(t-hubFxV)*.2;
+ if(Math.abs(t-hubFxV)<.3)hubFxV=t;
+ return hubFxV}
 function draw(){
+ if(!(S==='hub'||S==='char'))hubFxV=null;
  x.setTransform(RS,0,0,RS,0,0);x.imageSmoothingEnabled=true;x.save();x.clearRect(0,0,W,H);
  x.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
  if(zm>0&&!IDLE.includes(S)){const z=1+.07*zm/22;x.translate(W/2,GY-60);x.scale(z,z);x.translate(-W/2,-(GY-60))}
  bg();
- if(S==='hub'||S==='char'){const sc=Math.min(W/1400,H/788),iw=1400*sc,fx_=(W-iw)/2+iw*.15;x.save();x.translate(fx_,GY);x.scale(1.45,1.45);x.translate(-fx_,-GY);A.x=fx_;drawF(A);x.restore()}
+ if(S==='hub'||S==='char'){const sc=Math.min(W/1400,H/788),iw=1400*sc,fx_=hubFx(iw);x.save();x.translate(fx_,GY);x.scale(1.45,1.45);x.translate(-fx_,-GY);A.x=fx_;drawF(A);x.restore()}
  else if(S==='brief'){drawPortrait()}
  else if(S==='dlg'){
   const w=DL?DL.L[DL.i][0]:'n',sc=1.35,one=f=>{x.save();x.translate(f.x,GY-95);x.scale(sc,sc);x.translate(-f.x,-GY);drawF(f);x.restore()};
@@ -2760,9 +2803,9 @@ function paint(){
  if(!SET){note.textContent='Falta preencher o arquivo firebase-config.js para ativar o modo online.';return}
  if(!on)return;
  $('#onpn').textContent=myName();
- note.append('Conectado como '+myName()+(me.isAnonymous?' (visitante) · ':' · '));
- if(me.isAnonymous){const a=el('a',null,'Criar conta');a.onclick=()=>{box.classList.add('out');lmsg('Crie a conta para não perder o progresso.')};note.append(a,' · ')}
- const o=el('a',null,'Sair');o.onclick=async()=>{if(me.isAnonymous&&!confirm('Visitante não consegue voltar para esta conta. Sair mesmo?'))return;await upload();leave();await presStop();auth.signOut()};note.append(o);
+ const who=el('span','who');who.append(me.isAnonymous?'Visitante ':'Conectado como ',el('strong',null,myName()));note.append(who);
+ if(me.isAnonymous){const a=el('button','alt','Criar conta');a.type='button';a.onclick=()=>{box.classList.add('out');lmsg('Crie a conta para não perder o progresso.')};note.append(a)}
+ const o=el('button','sair','Sair');o.type='button';o.onclick=async()=>{if(me.isAnonymous&&!confirm('Visitante não consegue voltar para esta conta. Sair mesmo?'))return;await upload();leave();await presStop();auth.signOut()};note.append(o);
 }
 
 /* ---------- progresso na nuvem (ouro, gemas, itens) ---------- */
@@ -2796,7 +2839,7 @@ function presStart(){
  prQ.on('value',prCount,()=>{count.textContent=''});
 }
 function prOn(v){if(v.val()===false||!me)return;if(prRef)prRef.remove().catch(()=>{});prRef=db.ref('fila/presenca').push();prRef.onDisconnect().remove();prRef.set(me.uid).catch(()=>{})}
-function prCount(v){const a=Object.values(v.val()||{}),n=new Set(a).size;count.textContent=n?'👥 '+n+' online':'';try{FRS.on=new Set(a);friendsPaint()}catch(e){}}
+function prCount(v){const a=Object.values(v.val()||{}),n=new Set(a).size;if(n){count.replaceChildren(el('i','pd'),el('em',null,String(n)),document.createTextNode(' online'))}else count.textContent='';try{FRS.on=new Set(a);friendsPaint()}catch(e){}}
 async function presStop(){
  if(prConn){prConn.off('value',prOn);prConn=null}
  if(prQ){prQ.off('value',prCount);prQ=null}
@@ -3655,11 +3698,7 @@ function fighterThumb(sty,o){
   return FT[k]=t.toDataURL();
  }catch(e){return ''}
 }
-function fgtPut(card,sty,o){
- let g=card.querySelector('img.fgt');
- if(!g){g=document.createElement('img');g.className='fgt';g.alt='';card.querySelector('i').after(g)}
- const u=Number.isInteger(sty)&&sty>=0?fighterThumb(sty,o):'';g.style.display=u?'':'none';if(u)g.src=u;
-}
+function fgtPut(card){const g=card.querySelector('img.fgt');if(g)g.remove()}
 const _dh=dmHead;
 dmHead=function(){_dh();if(!DMopen)return;const f=frList().find(x=>x.u===DMopen);
  fgtPut(dmQ('.dmc.me'),P.fs,outfit(P.fs,1));fgtPut(dmQ('.dmc.he'),f&&f.sty,f&&f.o)};
@@ -3683,10 +3722,9 @@ dmw.addEventListener('click',e=>{
  inviteFriend(f);
 });
 
-function onpFgt(){const p=$('#onp');let g=p.querySelector('img.fgt');if(!g){g=document.createElement('img');g.className='fgt';g.alt='';p.append(g)}
- const u=Number.isInteger(P.fs)&&P.fs>=0?fighterThumb(P.fs,outfit(P.fs,1)):'';g.style.display=u?'':'none';if(u)g.src=u}
+function onpFgt(){const g=$('#onp img.fgt');if(g)g.remove()}
 const _o9=onlOpen;onlOpen=function(){_o9();try{onpFgt()}catch(e){}};
-box.querySelector('.oh b').appendChild(note);
+{const hr=el('div','ohr');hr.append(count,note);$('#onlx').before(hr)}
 boot();
 })();
 </script>
