@@ -1089,6 +1089,20 @@ body.qv #onq{display:flex}
 #onl .dmc.he i,#onl .dmc.he img.fgt{cursor:pointer}
 #onl .dmc.he::after{content:"Toque na foto para desafiar";font:max(8px,1cqw) system-ui,sans-serif;color:#ffd27b}
 #onl .sala .sp.p0 .av,#onl .sala .sp.p1 .av{cursor:pointer}
+
+/* ===== v42: todas as telas do online no mesmo tamanho (cresce pros dois lados) ===== */
+#onl .ob,#onl.wide:not(.out) .ob{width:83cqw;padding:1.6cqw 2cqw;gap:1.2cqw}
+#onl.wide:not(.out){padding:2.2cqw 2cqw;background:linear-gradient(90deg,rgba(0,0,0,0) 0,rgba(0,0,0,0) 10%,rgba(0,0,0,.82) 20%)}
+#onl{background:linear-gradient(90deg,rgba(0,0,0,0) 0,rgba(0,0,0,0) 10%,rgba(0,0,0,.82) 20%)}
+#onp{left:1.5cqw;width:15cqw}
+#onp b{max-width:15cqw}
+#onp .pf2{width:12cqw;height:12cqw}
+/* na conversa o lutador fica dentro da conversa, mas os 5 botões continuam */
+#onl.wide.dmon:not(.out) .tb{display:flex}
+
+/* ===== v43: janela encostada no botão de tela cheia, sem cobrir foto nem lutador ===== */
+#onl .ob,#onl.wide:not(.out) .ob{width:79cqw;margin-right:-4.6cqw}
+#onp{left:1.2cqw}
 </style>
 </head>
 <body>
