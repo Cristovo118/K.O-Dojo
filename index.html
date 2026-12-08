@@ -4607,7 +4607,7 @@ function r4Lobby(R,n){
  if(!R.paid){const r=RULE[R.rule||'free'];w.append(E_('div','t4a rlr',E_('small',null,'REGRA'),R.host?t4btn('◀','rp','alt'):null,E_('div','rlt',E_('b',null,r[0]),E_('small',null,r[1])),R.host?t4btn('▶','rn','alt'):null))}
  if(R.host){
   const b=t4btn('🏆 INICIAR TORNEIO','start');b.disabled=n<2;
-  w.append(b,E_('p','t4p',R.paid&&n>=2&&n<R.max?'Já pode começar com '+n+' lutadores, ou esperar até '+R.max+'.':n<2?'Chame mais lutadores com o código da sala.':'Mata-mata com '+n+' lutadores'+(n===3?' (um passa direto para a final).':'.')));
+  w.append(E_('p','t4p',R.paid&&n>=2&&n<R.max?'Já pode começar com '+n+' lutadores, ou esperar até '+R.max+'.':n<2?'Chame mais lutadores com o código da sala.':'Mata-mata com '+n+' lutadores'+(n===3?' (um passa direto para a final).':'.')));
  }else w.append(E_('p','t4p','Aguardando o dono iniciar o torneio…'));
  return w;
 }
@@ -5368,7 +5368,15 @@ tnw.addEventListener('click',async e=>{
   else if(b.dataset.w==='out'){if(await gconfirm('Sair do torneio agora? Seu adversário avança.','Sair','Ficar','Torneio')){r4Stop();tnw.classList.add('hidden')}}
 });
 setInterval(()=>{try{tnwPaint()}catch(e){}},500);
-{const _r4rW=r4Render;r4Render=function(){_r4rW();try{tnwPaint()}catch(e){}}}
+{const _r4rW=r4Render;r4Render=function(){_r4rW();try{tnwPaint()}catch(e){}try{t4StartBtn()}catch(e){}}}
+/* botão Iniciar torneio: na linha do Enviar */
+function t4StartBtn(){
+  const R=R4,row=t4r.querySelector('.t4cr');if(!row)return;
+  let b=row.querySelector('[data-q=start]');
+  const show=!!R&&R.host&&R.st==='lobby';
+  if(!show){if(b)b.remove();return}
+  if(!b){b=el('button','t4go','🏆 INICIAR TORNEIO');b.type='button';b.dataset.q='start';row.append(b)}
+  b.disabled=Object.keys(R.mem).length<2}
 
 /* sala 1x1: tocar na bolinha vazia abre a lista de jogadores (igual ao torneio) */
 function salaBotInvite(s,id){
@@ -6197,6 +6205,8 @@ function pfDraw(keep){
 #onl .tnwa{display:flex;gap:1cqw;flex-wrap:wrap;justify-content:center}
 #onl .tnwa button{padding:1cqw 2.6cqw;font-size:max(11px,1.8cqw)}
 #onl .t4w{padding-bottom:1.4cqw}
+#onl .t4cr .t4go{flex:none;white-space:nowrap;padding:1cqw 2.2cqw;font-size:max(10px,1.7cqw);border-radius:1.2cqw}
+#onl .t4cr .t4go:disabled{opacity:1;filter:grayscale(.5) brightness(.8);--k1:#5a4a4c;--k2:#3a2e30;--ksh:#1c1415}
 #onl .t4w>button[data-q=start]{width:100%;margin:.4cqw 0 1cqw;padding:1.3cqw 2cqw;font-size:max(13px,2.2cqw);border-radius:1.4cqw;box-shadow:0 .8cqw 0 var(--ksh,#6b0509),0 1.3cqw 1.2cqw rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.3);transition:transform .08s,box-shadow .08s}
 #onl .t4w>button[data-q=start]:active{transform:translateY(.6cqw);box-shadow:0 .2cqw 0 var(--ksh,#6b0509),inset 0 1px 0 rgba(255,255,255,.3)}
 #onl .t4w>button[data-q=start]:disabled{opacity:1;filter:grayscale(.5) brightness(.8);--k1:#5a4a4c;--k2:#3a2e30;--ksh:#1c1415}
