@@ -4002,7 +4002,7 @@ function sCard(d,p,mine,role){
  d.textContent='';d.className='sp '+(d===SP0?'p0':'p1')+(mine?' me':'')+(p?'':' em');
  const t=el('div'),n=el('b',null,p?p.n:'Aguardando…');
  if(p&&mine)n.append(el('u',null,' (você)'));
- t.append(n,el('small',null,p?'Nv '+(p.l||1)+' · '+role:'Mande o código ou convide'));
+ t.append(n,el('small',null,p?'Nv '+(p.l||1)+' · '+role:'Toque para convidar'));
  d.append(p?face(p.p):el('i','av','＋'),t);
 }
 function salaShow(s){
@@ -4031,7 +4031,7 @@ function salaRender(s){
  const tx=el('div');tx.append(el('small',null,'ARENA'),el('span',null,arName(s.ar)));am.append(im,tx);
  const sf=sala.querySelector('.sf');sf.textContent='';
  const btn=(t,k,c)=>{const b=el('button',c,t);b.type='button';b.dataset.s=k;return b};
- if(!s.other)sf.append(el('p',null,'Chame um amigo: copie o código ou toque em Convidar.'));
+ if(!s.other)sf.append(el('p',null,'Chame um amigo: copie o código ou toque na bolinha ＋.'));
  else if(s.chal===1)sf.append(el('p',null,'Desafio enviado… aguardando '+s.other.n),btn('Cancelar','cx','alt'));
  else if(s.chal===2)sf.append(el('p',null,s.other.n+' quer lutar!'),btn('Aceitar','ok','ok'),btn('Recusar','no','alt'));
  else sf.append(btn('⚔ PEDIR LUTA','ch'));
@@ -4649,7 +4649,13 @@ setInterval(()=>{
  const m=bracketOf(R.ps,R.w).find(x=>!x.w&&x.a&&x.b&&(x.a===me.uid||x.b===me.uid));if(!m){R.wait=null;return}
  const now=Date.now();if(!R.wait||R.wait.id!==m.id)R.wait={id:m.id,t0:now,t:now,wo:0};
  if(now-R.wait.t0>45000&&!R.wait.wo){R.wait.wo=1;r4Render()}
- if(now-R.wait.t>(m.a===me.uid?15000:7000)){R.wait.t=now;r4Retry(R)}
+ if(BF&&BF.tn===m.id&&!BF.done)return;
+  if(R.mine===m.id&&now-R.wait.t>(m.a===me.uid?15000:7000)){R.wait.t=now;r4Retry(R)}
+  if(now-R.wait.t0>TNW&&!R.wait.to){R.wait.to=1;
+   if(R.mine===m.id){R.ref.child('tn/w/'+m.id).transaction(v=>v||me.uid).catch(()=>{});toast('Seu adversário não entrou a tempo. Você avançou!')}
+   else toast('Tempo esgotado: você não entrou na luta.');
+   tnwPaint()}
+  if(R.wait.to&&R.host&&!R.wait.hf&&now-R.wait.t0>TNW+20000&&!R.rc[m.id]){R.wait.hf=1;R.ref.child('tn/w/'+m.id).transaction(v=>v||m.a).catch(()=>{})}
 },1000);
 /* decide o que cada jogador faz quando a chave muda */
 function r4Drive(){
@@ -4664,7 +4670,7 @@ function r4Drive(){
   const opp=m.a===me.uid?m.b:m.a;
   if(!R.mem[opp]){R.ref.child('tn/w/'+m.id).transaction(v=>v||me.uid).catch(()=>{});return}
   if(R.mine===m.id){if(m.b===me.uid&&R.rc[m.id]&&Date.now()>=R.cool)r4Join1(R,m);return}
-  if(!R.auto[m.id]){R.auto[m.id]=1;toast('Sua luta do torneio vai começar!');setTimeout(()=>{if(R4===R&&R.mine!==m.id)r4Go()},2500)}
+  if(!R.auto[m.id]){R.auto[m.id]=1;toast('Sua luta está pronta! Você tem 2 minutos para entrar.');if(box.classList.contains('hidden'))bnShow('Seu torneio começou! Vá para a sua luta (2 min)',()=>{onlOpen();onlTab(R.paid?'lutas':'sala')},()=>{},'tn');r4Render()}
   return;
  }
 }
@@ -5013,26 +5019,51 @@ boot();
 
 /* ===== v61: 5 jogadores-robô (sempre online) ===== */
 const BOT={},BIDS=[];
-[['Kuroneko77',18,1,.7,420,38,22,2,1,'#1a1a1a','#7be0ff'],['NandaKenzo',34,3,.85,780,70,41,1,4,'#5b3a1e','#ff7ad9'],['TigreDoDojo',52,5,1,1250,120,64,3,0,'#1a1a1a','#ffd27b'],['YukiStorm',71,7,1.15,1900,210,88,0,2,'#8a5a2b','#b56bff'],['ShinZ0',88,2,1.3,2600,340,95,2,5,'#1a1a1a','#E50914']].forEach((a,i)=>{
+[['Kuroneko77',18,1,.7,420,30,22,2,1,'#1a1a1a','#7be0ff'],['NandaKenzo',34,3,.85,775,52,35,1,4,'#5b3a1e','#ff7ad9'],['TigreDoDojo',52,5,1,1250,80,50,3,0,'#1a1a1a','#ffd27b'],['YukiStorm',71,7,1.15,1900,112,60,0,2,'#8a5a2b','#b56bff'],['ShinZ0',88,2,1.3,2600,131,45,2,5,'#1a1a1a','#E50914']].forEach((a,i)=>{
  const id='bot'+(i+1);BOT[id]={id,n:a[0],l:a[1],sty:a[2],p:20+a[2],k:a[3],rp:a[4],rw:a[5],rl:a[6],skin:a[7],hair:a[8],hc:a[9],tint:a[10]};BIDS.push(id);FRS.on.add(id)});
 const botInfo=u=>{const b=BOT[u];return{u,friend:frList().some(x=>x.u===u),n:b.n,p:b.p,l:b.l,on:true}};
 const pick=a=>a[Math.random()*a.length|0];
-const botPts=id=>{const b=BOT[id],h=(P.bk||{})[id]||{w:0,l:0};return Math.max(0,b.rp+(Math.floor(Date.now()/864e5)*31+b.l*7)%61-30+h.w*8-h.l*8)};
+const botPts=id=>{if(P.bkv!==2){P.bk={};P.bkv=2;try{save()}catch(e){}}const b=BOT[id],h=(P.bk||{})[id]||{w:0,l:0};return Math.max(0,25*(b.rw+h.w)-15*(b.rl+h.l))};
 /* cada robô tem o seu jeito de falar */
-const BCH={bot1:['alguem pra x1?','esse combo de chute baixo + soco é roubado kkk','quem ta na ranqueada agora?','boa noite dojo','ninguém me ganha de joelhada kkkk','acabei de perder de 1 round de diferença, to puto 😂'],
- bot2:['Bora um X1? Prometo pegar leve 😅','Subi de nível hoje!! 🎉','Alguém joga de capoeira? Quero treinar contra','GG a todos que lutaram comigo hoje 🥋','Sextou no Dojo 🔥','Quem tá montando torneio? Me chama!'],
- bot3:['Quem quer perder pro Tigre?','Defesa é metade da luta, galera.','Treino todo dia. Quem tá na fila da ranqueada?','Monta uma sala de torneio que eu entro.','Respeito pra quem aprende com a derrota.'],
- bot4:['Subindo de divisão essa semana 😤','Quem me enfrenta na ranqueada?','Combo de 3 golpes muda tudo, treinem','Torneio hoje? Eu entro','O ranking tá pegando fogo'],
- bot5:['kkkkkk levei um K.O. de graça','bora de torneio, eu levo o lanche 🍕','ganhei no susto, foi sorte mesmo','alguém passou da masmorra 5? me ajuda','jogo muito mal mas me divirto 😎']};
-const BRP={greet:['eae! tudo certo?','fala aí 👋','opa, bem-vindo!','e aí, bora lutar?'],x1:['bora! me chama pela lista de Jogadores 🥋','topo, mas vou pegar pesado 😎','manda o convite aí','vem, tô livre agora'],tn:['topo torneio! monta a sala e me chama na vaga ＋','torneio é vida, me convida','bora, só chamar na sala'],rk:['ranqueada tá puxada hoje','tô subindo de divisão, vamo','cuidado que na ranqueada ninguém perdoa'],gg:['gg! 🔥','valeu, foi dahora','boa luta, revanche?'],lg:['kkkkk','haha foi bom','😂😂'],q:['acho que sim','depende do estilo, né','boa pergunta, treina bastante que sai'],df:['verdade','boa 👊','pior que sim','🥋','tamo junto']};
-function botReply(m){const t=m.toLowerCase();
- const k=/(^|\s)(oi|ola|olá|eae|fala|opa|salve|e ai|e aí|bom dia|boa noite|boa tarde)(\s|$|!)/.test(t)?'greet':/x1|duelo|desafi|lutar comigo|bora lutar|me enfrenta/.test(t)?'x1':/torneio|campeonato/.test(t)?'tn':/rank|divis|pontos|pts/.test(t)?'rk':/\bgg\b|parab|valeu|obrigad/.test(t)?'gg':/k{3,}|haha|😂/.test(t)?'lg':/\?/.test(t)?'q':'df';
- return pick(BRP[k])}
-let lastB='';
-function botSay(id,txt){if(!me||!ready||!chatBox.isConnected||txt===lastB)return;lastB=txt;const b=BOT[id],d=el('div','cm'),tx=el('div');d.dataset.u=id;d.dataset.t=String(Date.now());
- tx.append(el('b',null,b.n),el('span',null,txt),tmEl(Date.now()));d.append(face(-1),tx);who[id]={p:b.p,l:b.l};chatBox.appendChild(d);dress(id);
- while(chatBox.children.length>60)chatBox.firstChild.remove();chatBox.scrollTop=1e6}
-setInterval(()=>{const id=pick(BIDS);botSay(id,pick(BCH[id]))},35000+Math.random()*40000);
+const BDIA=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+ const bNow=()=>{const d=new Date(),h=d.getHours();return{w:d.getDay(),h,m:d.getMinutes(),p:h<5?0:h<12?1:h<18?2:3}};
+ const bHi=()=>['e aí, madrugada! 🌙','bom dia!','boa tarde!','boa noite!'][bNow().p];
+ const BDAYL={0:['domingão no Dojo, bora uma ranqueada tranquila?','domingo é dia de treino leve e luta boa 🥋','domingo e eu aqui lutando, que vida boa kkkk'],
+  1:['segundou... mas o Dojo tá aberto, bora treinar 💪','segunda-feira pede um X1 pra acordar, quem topa?','começando a semana lutando, assim que é bom'],
+  2:['terça-feira e já tem gente lutando, bora!','terça de treino pesado, quem encara um X1?','terça-feira é bom dia pra subir de divisão'],
+  3:['quarta-feira, metade da semana, bora subir no ranking','quarta de ranqueada, quem vem?','já é quarta, o fim de semana tá chegando'],
+  4:['quinta! amanhã já é sexta 🙌','quinta-feira de treino, quem topa um X1?','falta só um dia pra sexta, bora lutar'],
+  5:['sextou no Dojo 🔥','sexta-feira é dia de luta, quem encara um X1?','sextou! bora montar um torneio?'],
+  6:['sábado é dia de torneio, quem monta uma sala?','sabadão no Dojo 🥋','sábado sem luta não é sábado kkkk']};
+ const BPER=[['madrugada e ainda lutando, hein 😅','sem sono e com ranqueada, combinação perigosa'],
+  ['bom dia, Dojo! ☕ já treinou hoje?','de manhã o treino rende mais, tá aí a dica'],
+  ['boa tarde, galera! alguém pra um X1?','tarde boa pra uma ranqueada, quem vem?'],
+  ['boa noite, Dojo 🌙 bora uma ranqueada?','noite de luta é outro nível, quem topa?']];
+ const BCH={bot1:['alguém pra X1?','esse combo de chute baixo + soco é roubado kkkk','quase ganhei agora, perdi por 1 round 😅','ninguém me ganha de joelhada kkkk','quem tá na ranqueada agora?','já tentou rasteira + soco? é covardia kkkk'],
+  bot2:['Bora um X1? Prometo pegar leve 😅','Subi de nível hoje!! 🎉','Alguém joga de capoeira? Quero treinar contra','GG a todos que lutaram comigo hoje 🥋','Quem tá montando torneio? Me chama!','troquei de estilo e tô gostando, recomendo 😎'],
+  bot3:['Quem quer perder pro Tigre?','Defesa é metade da luta, galera.','Treino todo dia. Quem tá na fila da ranqueada?','Monta uma sala de torneio que eu entro.','Respeito pra quem aprende com a derrota.'],
+  bot4:['Subindo de divisão essa semana 😤','Quem me enfrenta na ranqueada?','Combo de 3 golpes muda tudo, treinem','Torneio hoje? Eu entro','O ranking tá pegando fogo'],
+  bot5:['kkkkkk levei um K.O. de graça','bora de torneio, eu levo o lanche 🍕','ganhei no susto, foi sorte mesmo','alguém passou da masmorra 5? me ajuda','jogo muito mal mas me divirto 😎']};
+ const BSTK=[1,2,3,4,8,9,11,15],bRecent=[];
+ const bFresh=a=>{const f=a.filter(x=>!bRecent.includes(x));return pick(f.length?f:a)};
+ function botLine(id){const t=bNow(),r=Math.random();let l;
+  if(r<.2)l='§'+pick(BSTK);else if(r<.4)l=bFresh(BDAYL[t.w]);else if(r<.55)l=bFresh(BPER[t.p]);else l=bFresh(BCH[id]);
+  bRecent.push(l);if(bRecent.length>14)bRecent.shift();return l}
+ const BRP={x1:['bora! me chama pela lista de Jogadores 🥋','topo, mas vou pegar pesado 😎','manda o convite aí','vem, tô livre agora'],tn:['topo torneio! monta a sala e me chama na vaga ＋','torneio é vida, me convida','bora, só chamar na sala'],rk:['ranqueada tá puxada hoje','tô subindo de divisão, vamo','cuidado que na ranqueada ninguém perdoa'],gg:['gg! 🔥','valeu, foi dahora','boa luta, revanche?','§2'],lg:['kkkkk','haha foi bom','§4'],q:['acho que sim','depende do estilo, né','boa pergunta, treina bastante que sai'],df:['verdade','boa 👊','pior que sim','🥋','tamo junto','§8'],hw:['tudo certo por aqui, e contigo?','na paz, só treinando 🥋','tudo ótimo! bora lutar?']};
+ function botReply(m){const t=m.toLowerCase(),n=bNow(),dia=BDIA[n.w];
+  if(/sext(ou|a)/.test(t))return n.w===5?pick(['sextou mesmo! 🔥','sextou no Dojo 🥋']):n.w===4?'quase! amanhã é sexta 😄':'calma, hoje ainda é '+dia+' kkkk';
+  if(/que dia|dia da semana|hoje é que/.test(t))return 'hoje é '+dia+' 😉';
+  if(/que horas|horário|horario/.test(t))return 'agora são '+String(n.h).padStart(2,'0')+':'+String(n.m).padStart(2,'0')+' ⏰';
+  if(/(^|\s)(oi|ola|olá|eae|fala|opa|salve|e ai|e aí|bom dia|boa noite|boa tarde)(\s|$|!)/.test(t))return pick([bHi()+' tudo certo?','fala aí 👋','opa, e aí!','§11']);
+  if(/tudo bem|td bem|como (vai|vc|você|voce|tá|ta|está|esta)|suave|blz/.test(t))return pick(BRP.hw);
+  const k=/x1|duelo|desafi|lutar comigo|bora lutar|me enfrenta/.test(t)?'x1':/torneio|campeonato/.test(t)?'tn':/rank|divis|pontos|pts/.test(t)?'rk':/\bgg\b|parab|valeu|obrigad/.test(t)?'gg':/k{3,}|haha|😂/.test(t)?'lg':/\?/.test(t)?'q':'df';
+  return pick(BRP[k])}
+ let lastB='';
+ function botSay(id,txt){if(!me||!ready||!chatBox.isConnected||txt===lastB)return;lastB=txt;const b=BOT[id],d=el('div','cm'),tx=el('div'),sk=stkOf(txt);d.dataset.u=id;d.dataset.t=String(Date.now());
+  let body;if(sk){body=el('div','stkb');body.style.setProperty('--sk',sk[2]);body.append(el('i',null,sk[0]),el('span',null,sk[1]))}else body=el('span',null,txt);
+  tx.append(el('b',null,b.n),body,tmEl(Date.now()));d.append(face(-1),tx);who[id]={p:b.p,l:b.l};chatBox.appendChild(d);dress(id);
+  while(chatBox.children.length>60)chatBox.firstChild.remove();chatBox.scrollTop=1e6}
+ setInterval(()=>{const id=pick(BIDS);botSay(id,botLine(id))},30000+Math.random()*35000);
 const botHear=t=>{t=String(t||'').trim();if(!t||!me||!ready)return;const nm=BIDS.find(i=>t.toLowerCase().includes(BOT[i].n.toLowerCase()));setTimeout(()=>botSay(nm||pick(BIDS),botReply(t)),2500+Math.random()*4000)};
 chatBt.addEventListener('click',()=>botHear(chatIn.value),true);
 chatIn.addEventListener('keydown',e=>{if(e.key==='Enter')botHear(chatIn.value)},true);
@@ -5054,7 +5085,7 @@ function botFight(id,kind,after){
 function botWait(s,m){setTimeout(()=>{if(M!==s||!s.q||s.other)return;leave();botFight(pick(BIDS),m==='rank'?'rank':'casual')},5000+Math.random()*5000)}
 function botEnd(won){
  const f=BF,o=lv(),g=won?40:10,c=won?25:8;P.xp+=g;P.g+=c;if(won&&f.e.sty>=0)P.m[f.e.sty]++;
- P.bk=P.bk||{};const h=P.bk[f.id]=P.bk[f.id]||{w:0,l:0};h[won?'l':'w']++;
+ P.bk=P.bk||{};const h=P.bk[f.id]=P.bk[f.id]||{w:0,l:0};if(f.kind==='rank')h[won?'l':'w']++;
  let x='';
  if(f.kind==='rank'){const tk=f.take;if(won){try{rankTx(v=>{v.p+=25+tk;v.w++;v.l=Math.max(0,v.l-1);return v})}catch(e){}}x=won?' · +25 pts':' · −'+tk+' pts'}
  if(f.after){const r=f.after(won)||{};x+=r.x||''}
@@ -5067,16 +5098,22 @@ const _agBot=again;again=function(){
   try{onlTab(k==='amigo'?'amigos':k==='tn'?(R4&&R4.paid?'lutas':'sala'):'lutas');if(k==='tn'){r4Render();r4Drive()}}catch(e){}return}
  _agBot()};
 /* ---- torneio: toque numa vaga livre para convidar um jogador ---- */
-const bpk=el('div','hidden');bpk.style.cssText='position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.72)';box.appendChild(bpk);
+const bpk=el('div','pkm hidden');box.appendChild(bpk);bpk.addEventListener('click',e=>{if(e.target===bpk)bpk.classList.add('hidden')});
+function pkClose(){bpk.classList.add('hidden')}
+function pkOpen(o){
+  bpk.textContent='';const bx=el('div','pkb'),h=el('div','pkh'),l=el('div','pkl'),f=el('div','pkf');
+  h.append(el('b',null,'Convidar jogador'),el('small',null,'● '+BIDS.length+' online'));
+  BIDS.forEach(id=>{const b=BOT[id],inn=!!o.inn(id),r=el('button','pkc'+(inn?'':' on')),w=el('div','pkw'),m=el('div');r.type='button';r.disabled=inn;
+   m.append(el('u','lv','Nv '+b.l),el('u',null,botPts(id)+' pts'));w.append(el('b',null,b.n),m);
+   r.append(face(b.p),w,el('span','pkst'+(inn?' no':''),inn?'NA SALA':'ONLINE'));
+   r.onclick=()=>{pkClose();o.pick(id)};l.append(r)});
+  (o.extra||[]).forEach(x=>f.append(x));
+  const x=el('button','alt','Fechar');x.type='button';x.onclick=pkClose;f.append(x);
+  bx.append(h,l,f);bpk.append(bx);bpk.classList.remove('hidden')}
 function botPick(){
- const R=R4;if(!R||R.st!=='lobby')return;
- if(!R.host){toast('Só o dono da sala convida jogadores.');return}
- bpk.textContent='';const c=el('div');c.style.cssText='background:#15151c;border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:12px;width:min(92%,380px);max-height:86%;overflow:auto;display:flex;flex-direction:column;gap:8px;color:#fff';
- c.append(el('b',null,'Convidar jogador'));
- BIDS.forEach(id=>{const b=BOT[id],inn=!!R.mem[id],r=el('button','jr on');r.type='button';r.disabled=inn;
-  const t=el('span');t.append(el('b',null,b.n),el('small',null,'Nv '+b.l+' · '+botPts(id)+' pts'));r.append(face(b.p),t,el('em',null,inn?'na sala':'● online'));
-  r.onclick=()=>{bpk.classList.add('hidden');botInvite(id)};c.append(r)});
- const x=el('button','alt','Fechar');x.type='button';x.onclick=()=>bpk.classList.add('hidden');c.append(x);bpk.append(c);bpk.classList.remove('hidden')}
+  const R=R4;if(!R||R.st!=='lobby')return;
+  if(!R.host){toast('Só o dono da sala convida jogadores.');return}
+  pkOpen({inn:id=>!!R.mem[id],pick:id=>botInvite(id)})}
 function botInvite(id){
  const R=R4,b=BOT[id];if(!R||R.st!=='lobby'||R.mem[id])return;toast('Convite enviado para '+b.n);
  setTimeout(()=>{if(R4!==R||R.st!=='lobby'||R.mem[id]||Object.keys(R.mem).length>=R.max)return;
@@ -5293,6 +5330,65 @@ ui=function(n){if(n){CPR=null}_ui47(n)};
  const _qs49=qStart;
  qStart=function(){_qs49();const a=rmw.querySelector('.qme+.qn'),b=rmw.querySelector('.qop+.qn');if(a)a.textContent=myName();if(b)b.textContent='Procurando…'};
 }
+
+
+/* ===== v70: tela de espera do torneio (2 min), convite pela bolinha na sala 1x1 ===== */
+const TNW=120000;
+const tnw=el('div','tnw hidden');box.appendChild(tnw);let tnwKey='';
+const tnwFmt=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+function tnwPaint(){
+  const R=R4;let m=null;
+  if(R&&R.st==='torneio'&&me&&ready&&!(M&&M.live)&&!(BF&&!BF.done)&&R.mem[me.uid])m=bracketOf(R.ps,R.w).find(x=>!x.w&&x.a&&x.b&&(x.a===me.uid||x.b===me.uid))||null;
+  if(!m||!R.wait||R.wait.id!==m.id){tnw.classList.add('hidden');tnwKey='';return}
+  const left=R.wait.t0+TNW-Date.now(),clk=tnw.querySelector('.tnwc');
+  const mine=R.mine===m.id,to=!!R.wait.to,wo=!!R.wait.wo,key=m.id+'|'+mine+'|'+to+'|'+wo;
+  if(key===tnwKey&&clk){clk.textContent=to?'0:00':tnwFmt(left);clk.classList.toggle('lo',!to&&left<30000);return}
+  tnwKey=key;
+  const opp=m.a===me.uid?m.b:m.a,nm=u=>(R.nm[u]&&R.nm[u].n)||(R.mem[u]&&R.mem[u].n)||(BOT[u]&&BOT[u].n)||'Rival',
+   pp=u=>R.nm[u]&&R.nm[u].p!=null?R.nm[u].p:(R.mem[u]?R.mem[u].p:-1),
+   fase=m.id==='f'?'FINAL':m.id[0]==='s'?'SEMIFINAL':(m.sz===8?'OITAVAS':m.sz===4?'QUARTAS':'SEMIFINAL'),
+   pl=(u,me_)=>E_('div','tnwp'+(me_?' me':''),face(pp(u)),E_('b',null,nm(u)),E_('small',null,me_?'Você':'Adversário'));
+  const cl=el('div','tnwc'+(!to&&left<30000?' lo':''),to?'0:00':tnwFmt(left)),
+   st=to?(mine?'Tempo esgotado. Confirmando seu avanço…':'Tempo esgotado. Quem não entrou perde por WO.'):
+     mine?'Você já está na luta. Aguardando '+nm(opp)+' entrar…':'Vá para a sua luta e espere '+nm(opp)+' entrar. Quem não entrar em 2 minutos perde por WO.';
+  const act=el('div','tnwa');
+  const bt=(t,q,c)=>{const b=el('button',c||null,t);b.type='button';b.dataset.w=q;return b};
+  if(!to){if(!mine)act.append(bt('⚔ IR PARA A LUTA','go'));else{act.append(bt('↻ Tentar de novo','retry','alt'));if(wo)act.append(bt('Rival sumiu: avançar','wo','alt'))}}
+  act.append(bt('Sair do torneio','out','alt'));
+  tnw.textContent='';
+  tnw.append(E_('div','tnwb',E_('small','tnwk','SUA LUTA DO TORNEIO'),E_('b','tnwt',fase),
+   E_('div','tnwv',pl(me.uid,true),E_('b','tnwvs','VS'),pl(opp,false)),
+   cl,E_('small','tnwl','para entrar na luta'),mine&&!to?el('div','tnwsp'):null,E_('p','tnws',st),act));
+  tnw.classList.remove('hidden')}
+tnw.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-w]');if(!b)return;const R=R4;if(!R)return;
+  if(b.dataset.w==='go')r4Go();
+  else if(b.dataset.w==='retry'){toast('Reconectando a luta…');r4Retry(R)}
+  else if(b.dataset.w==='wo'&&R.wait&&R.wait.wo)R.ref.child('tn/w/'+R.wait.id).transaction(v=>v||me.uid).catch(()=>toast('Não consegui avançar.'));
+  else if(b.dataset.w==='out'){if(await gconfirm('Sair do torneio agora? Seu adversário avança.','Sair','Ficar','Torneio')){r4Stop();tnw.classList.add('hidden')}}
+});
+setInterval(()=>{try{tnwPaint()}catch(e){}},500);
+{const _r4rW=r4Render;r4Render=function(){_r4rW();try{tnwPaint()}catch(e){}}}
+
+/* sala 1x1: tocar na bolinha vazia abre a lista de jogadores (igual ao torneio) */
+function salaBotInvite(s,id){
+  const b=BOT[id];note2('Convite enviado para '+b.n);s.bi=id;
+  setTimeout(()=>{if(M!==s||s.other||s.bi!==id)return;s.bg=id;note2(b.n+' entrou na sala!');salaRender(s)},1500+Math.random()*2500)}
+sala.addEventListener('click',e=>{
+  const sp=e.target.closest('.sp.em'),s=M;if(!sp||!s||s.m!=='amigo'||s.live||s.other||s.bg)return;
+  if(!s.host){note2('Só o dono da sala convida jogadores.');return}
+  const am=el('button','alt','Convidar amigo da lista');am.type='button';am.onclick=()=>{pkClose();onlTab('amigos')};
+  pkOpen({inn:()=>false,pick:id=>salaBotInvite(s,id),extra:[am]})});
+{const _srBg=salaRender;salaRender=function(s){_srBg(s);
+  try{if(s.other&&s.bg){s.bg=null;s.bi=null}
+   if(M===s&&s.m==='amigo'&&s.bg&&!s.other){const b=BOT[s.bg];
+    sCard(SP1,{n:b.n,l:b.l,p:b.p},false,'Convidado');SST.textContent='● 2/2 na sala';SST.className='sst on';
+    const sf=sala.querySelector('.sf');sf.textContent='';
+    const go=el('button',null,'⚔ PEDIR LUTA'),rm=el('button','alt','Remover');go.type=rm.type='button';go.dataset.s='bgo';rm.dataset.s='bgx';sf.append(go,rm)}}catch(e){}}}
+sala.addEventListener('click',e=>{
+  const b=e.target.closest('[data-s=bgo],[data-s=bgx]'),s=M;if(!b||!s)return;e.stopPropagation();
+  if(b.dataset.s==='bgx'){s.bg=null;s.bi=null;salaRender(s);return}
+  const id=s.bg;if(!id)return;s.bg=null;botFight(id,'amigo')},true);
 
 })();
 </script>
@@ -6057,5 +6153,53 @@ function pfDraw(keep){
  s.innerHTML=h;
 }
 </script>
+<style id="v70">
+#onl .pkm{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.74)}
+#onl .pkm.hidden,#onl .tnw.hidden{display:none!important}
+#onl .pkb{width:min(94%,62cqw);max-height:90%;display:flex;flex-direction:column;gap:1.2cqw;padding:1.8cqw;border-radius:2cqw;background:linear-gradient(180deg,#1f2030,#12121a);border:2px solid rgba(52,184,255,.55);box-shadow:0 1cqw 0 #05070b,0 0 4cqw rgba(52,184,255,.25);color:#fff}
+#onl .pkh{display:flex;align-items:center;gap:1cqw}
+#onl .pkh b{flex:1;font:400 max(15px,2.6cqw) Bungee,Impact,sans-serif;text-shadow:0 .2cqw 0 #000}
+#onl .pkh small{font:700 max(10px,1.4cqw) system-ui,sans-serif;color:#7df59a;background:rgba(125,245,154,.12);padding:.5cqw 1.2cqw;border-radius:99px}
+#onl .pkl{display:flex;flex-direction:column;gap:1.1cqw;overflow:auto;padding:.4cqw .3cqw 1.2cqw}
+#onl .pkc{display:flex;align-items:center;gap:1.5cqw;width:100%;padding:1cqw 1.5cqw;text-align:left;border-radius:1.6cqw;--k1:#2f3342;--k2:#1c1f2a;--ksh:#07080c}
+#onl .pkc.on{--k1:#2f5a9a;--k2:#1b3562;--ksh:#091226;border-color:rgba(52,184,255,.65)}
+#onl .pkc:disabled{opacity:.5;filter:grayscale(.7);pointer-events:none}
+#onl .pkc .av,#onl .pkc>i{width:max(40px,7cqw)!important;height:max(40px,7cqw)!important;flex:none}
+#onl .pkw{flex:1;min-width:0;display:flex;flex-direction:column;gap:.6cqw}
+#onl .pkw b{font:400 max(12px,2.1cqw) Bungee,Impact,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#onl .pkw div{display:flex;gap:.8cqw;flex-wrap:wrap}
+#onl .pkw u{text-decoration:none;font:700 max(9px,1.3cqw) system-ui,sans-serif;padding:.25cqw 1cqw;border-radius:99px;background:rgba(255,255,255,.14)}
+#onl .pkw u.lv{background:#ffd27b;color:#3a2a00}
+#onl .pkst{flex:none;font:400 max(9px,1.4cqw) Bungee,Impact,sans-serif;padding:.7cqw 1.5cqw;border-radius:99px;background:#1c8a3f;box-shadow:0 .25cqw 0 #0b4a21}
+#onl .pkst.no{background:#555;box-shadow:0 .25cqw 0 #2a2a2a}
+#onl .pkf{display:flex;gap:1cqw;justify-content:flex-end;flex-wrap:wrap}
+#onl .pkf button{padding:1cqw 2.4cqw;font-size:max(10px,1.6cqw)}
+#onl .sala .sp.em{cursor:pointer}
+#onl .sala .sp.em .av{animation:pkpl 1.6s ease-in-out infinite}
+@keyframes pkpl{50%{transform:scale(1.08);box-shadow:0 0 2cqw rgba(52,184,255,.7)}}
+#onl .tnw{position:absolute;inset:0;z-index:25;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(22,26,44,.97),rgba(4,5,10,.99));overflow:auto}
+#onl .tnwb{width:min(94%,70cqw);display:flex;flex-direction:column;align-items:center;gap:1.2cqw;text-align:center;color:#fff;padding:1cqw 0}
+#onl .tnwk{font:400 max(10px,1.5cqw) Bungee,Impact,sans-serif;letter-spacing:.2cqw;color:#7be0ff}
+#onl .tnwt{font:400 max(18px,3.6cqw) Bungee,Impact,sans-serif;text-shadow:0 .3cqw 0 #000}
+#onl .tnwv{display:flex;align-items:center;justify-content:center;gap:2cqw;width:100%}
+#onl .tnwp{flex:1;max-width:24cqw;min-width:0;display:flex;flex-direction:column;align-items:center;gap:.6cqw;padding:1.2cqw;border-radius:1.6cqw;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15)}
+#onl .tnwp.me{border-color:rgba(52,184,255,.7);background:rgba(52,184,255,.14)}
+#onl .tnwp .av{width:max(44px,9cqw);height:max(44px,9cqw)}
+#onl .tnwp b{max-width:100%;font:400 max(11px,1.9cqw) Bungee,Impact,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#onl .tnwp small,#onl .tnwl{font:max(9px,1.3cqw) system-ui,sans-serif;opacity:.75}
+#onl .tnwvs{font:400 max(16px,3cqw) Bungee,Impact,sans-serif;color:#ff4a54}
+#onl .tnwc{font:400 max(28px,6.5cqw) Bungee,Impact,sans-serif;font-variant-numeric:tabular-nums;color:#ffd27b;text-shadow:0 .3cqw 0 #000}
+#onl .tnwc.lo{color:#ff4a54;animation:tnwb 1s infinite}
+@keyframes tnwb{50%{opacity:.5}}
+#onl .tnws{max-width:52cqw;margin:0;font:max(11px,1.7cqw)/1.35 system-ui,sans-serif;opacity:.92}
+#onl .tnwsp{width:max(22px,3.4cqw);height:max(22px,3.4cqw);border-radius:50%;border:.5cqw solid rgba(255,255,255,.2);border-top-color:#7be0ff;animation:tnwr .9s linear infinite}
+@keyframes tnwr{to{transform:rotate(360deg)}}
+#onl .tnwa{display:flex;gap:1cqw;flex-wrap:wrap;justify-content:center}
+#onl .tnwa button{padding:1cqw 2.6cqw;font-size:max(11px,1.8cqw)}
+#onl .t4w{padding-bottom:1.4cqw}
+#onl .t4w>button[data-q=start]{width:100%;margin:.4cqw 0 1cqw;padding:1.3cqw 2cqw;font-size:max(13px,2.2cqw);border-radius:1.4cqw;box-shadow:0 .8cqw 0 var(--ksh,#6b0509),0 1.3cqw 1.2cqw rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.3);transition:transform .08s,box-shadow .08s}
+#onl .t4w>button[data-q=start]:active{transform:translateY(.6cqw);box-shadow:0 .2cqw 0 var(--ksh,#6b0509),inset 0 1px 0 rgba(255,255,255,.3)}
+#onl .t4w>button[data-q=start]:disabled{opacity:1;filter:grayscale(.5) brightness(.8);--k1:#5a4a4c;--k2:#3a2e30;--ksh:#1c1415}
+</style>
 </body>
 </html>
