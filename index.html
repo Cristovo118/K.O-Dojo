@@ -4603,12 +4603,15 @@ function r4Lobby(R,n){
   g.append(E_('div','t4s'+(p?'':' em')+(u===me.uid?' me':''),p?face(p.p):el('i','av','＋'),
    E_('div','t4t',E_('b',null,p?p.n+(u===R.hid?' 👑':''):'Vaga livre'),E_('small',null,p?'Nv '+(p.l||1)+(u===me.uid?' · você':''):'Aguardando…'),p&&u!==me.uid&&!R.paid&&!BOT[u]?x1Btn(u):null)));
  }
- w.append(g,E_('div','t4a',E_('small',null,'ARENA'),R.host?t4btn('◀','ap','alt'):null,R.host?t4btn(arName(R.ar),'arp','alt arn'):E_('b',null,arName(R.ar)),R.host?t4btn('▶','an','alt'):null));
- if(!R.paid){const r=RULE[R.rule||'free'];w.append(E_('div','t4a rlr',E_('small',null,'REGRA'),R.host?t4btn('◀','rp','alt'):null,E_('div','rlt',E_('b',null,r[0]),E_('small',null,r[1])),R.host?t4btn('▶','rn','alt'):null))}
+ const bot=el('div','t4bot');
+ bot.append(E_('div','t4a',E_('small',null,'ARENA'),R.host?t4btn('◀','ap','alt'):null,R.host?t4btn(arName(R.ar),'arp','alt arn'):E_('b',null,arName(R.ar)),R.host?t4btn('▶','an','alt'):null));
+ if(!R.paid){const r=RULE[R.rule||'free'];bot.append(E_('div','t4a rlr',E_('small',null,'REGRA'),R.host?t4btn('◀','rp','alt'):null,E_('div','rlt',E_('b',null,r[0]),E_('small',null,r[1])),R.host?t4btn('▶','rn','alt'):null))}
+ w.append(g);
  if(R.host){
-  const b=t4btn('🏆 INICIAR TORNEIO','start');b.disabled=n<2;
+  const b=t4btn('🏆 INICIAR TORNEIO','start');b.disabled=n<2;bot.append(b);
   w.append(E_('p','t4p',R.paid&&n>=2&&n<R.max?'Já pode começar com '+n+' lutadores, ou esperar até '+R.max+'.':n<2?'Chame mais lutadores com o código da sala.':'Mata-mata com '+n+' lutadores'+(n===3?' (um passa direto para a final).':'.')));
  }else w.append(E_('p','t4p','Aguardando o dono iniciar o torneio…'));
+ w.append(bot);
  return w;
 }
 function r4Bracket(R){
@@ -5374,9 +5377,7 @@ function t4StartBtn(){
   const R=R4,row=t4r.querySelector('.t4cr');if(!row)return;
   let b=row.querySelector('[data-q=start]');
   const show=!!R&&R.host&&R.st==='lobby';
-  if(!show){if(b)b.remove();return}
-  if(!b){b=el('button','t4go','🏆 INICIAR TORNEIO');b.type='button';b.dataset.q='start';row.append(b)}
-  b.disabled=Object.keys(R.mem).length<2}
+  if(b)b.remove()}
 
 /* sala 1x1: tocar na bolinha vazia abre a lista de jogadores (igual ao torneio) */
 function salaBotInvite(s,id){
@@ -6210,6 +6211,14 @@ function pfDraw(keep){
 #onl .t4w>button[data-q=start]{width:100%;margin:.4cqw 0 1cqw;padding:1.3cqw 2cqw;font-size:max(13px,2.2cqw);border-radius:1.4cqw;box-shadow:0 .8cqw 0 var(--ksh,#6b0509),0 1.3cqw 1.2cqw rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.3);transition:transform .08s,box-shadow .08s}
 #onl .t4w>button[data-q=start]:active{transform:translateY(.6cqw);box-shadow:0 .2cqw 0 var(--ksh,#6b0509),inset 0 1px 0 rgba(255,255,255,.3)}
 #onl .t4w>button[data-q=start]:disabled{opacity:1;filter:grayscale(.5) brightness(.8);--k1:#5a4a4c;--k2:#3a2e30;--ksh:#1c1415}
+
+/* v47: arena, regra e Iniciar torneio colados embaixo, no lado da sala (não no chat) */
+#onl .t4b{display:flex;flex-direction:column}
+#onl .t4b>.t4w{flex:1 1 auto;min-height:100%;box-sizing:border-box}
+#onl .t4bot{margin-top:auto;display:flex;flex-direction:column;gap:1cqw}
+#onl .t4bot>button[data-q=start]{width:100%;margin:.4cqw 0 0;padding:1.3cqw 2cqw;font-size:max(13px,2.2cqw);border-radius:1.4cqw;box-shadow:0 .8cqw 0 var(--ksh,#6b0509),0 1.3cqw 1.2cqw rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.3);transition:transform .08s,box-shadow .08s}
+#onl .t4bot>button[data-q=start]:active{transform:translateY(.6cqw);box-shadow:0 .2cqw 0 var(--ksh,#6b0509),inset 0 1px 0 rgba(255,255,255,.3)}
+#onl .t4bot>button[data-q=start]:disabled{opacity:1;filter:grayscale(.5) brightness(.8);--k1:#5a4a4c;--k2:#3a2e30;--ksh:#1c1415}
 </style>
 </body>
 </html>
