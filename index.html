@@ -4137,7 +4137,7 @@ function portrait(d,p){d.textContent='';if(prtOk(p))d.innerHTML=prtImg(p,'dmp');
 function dmPaint(){tabAm.classList.toggle('dot',dmCount()>0);friendsPaint();try{qPaint()}catch(e){}}
 function friendsPaint(){
  flist.textContent='';
- const ids=[...new Set(frList().map(f=>f.u).concat(Object.keys(DMbox),BIDS))];
+ const ids=[...new Set(frList().map(f=>f.u).concat(Object.keys(DMbox)))];
  const L=ids.map(frInfo).sort((a,b)=>(dmNew(b.u)-dmNew(a.u))||(b.on-a.on)||a.n.localeCompare(b.n));
  if(!L.length)flist.append(el('p','fe','Nenhum amigo ainda. Abra a aba Sala, chame alguém e toque em ＋ Amigo.'));
  L.forEach(f=>{
@@ -4601,7 +4601,7 @@ function r4Lobby(R,n){
  for(let i=0;i<R.max;i++){
   const u=ids[i],p=u&&R.mem[u];
   g.append(E_('div','t4s'+(p?'':' em')+(u===me.uid?' me':''),p?face(p.p):el('i','av','＋'),
-   E_('div','t4t',E_('b',null,p?p.n+(u===R.hid?' 👑':''):'Vaga livre'),E_('small',null,p?'Nv '+(p.l||1)+(u===me.uid?' · você':''):'Aguardando…'),p&&u!==me.uid&&!R.paid?x1Btn(u):null)));
+   E_('div','t4t',E_('b',null,p?p.n+(u===R.hid?' 👑':''):'Vaga livre'),E_('small',null,p?'Nv '+(p.l||1)+(u===me.uid?' · você':''):'Aguardando…'),p&&u!==me.uid&&!R.paid&&!BOT[u]?x1Btn(u):null)));
  }
  w.append(g,E_('div','t4a',E_('small',null,'ARENA'),R.host?t4btn('◀','ap','alt'):null,R.host?t4btn(arName(R.ar),'arp','alt arn'):E_('b',null,arName(R.ar)),R.host?t4btn('▶','an','alt'):null));
  if(!R.paid){const r=RULE[R.rule||'free'];w.append(E_('div','t4a rlr',E_('small',null,'REGRA'),R.host?t4btn('◀','rp','alt'):null,E_('div','rlt',E_('b',null,r[0]),E_('small',null,r[1])),R.host?t4btn('▶','rn','alt'):null))}
@@ -4671,7 +4671,7 @@ function r4Drive(){
 async function r4Go(){
  const R=R4;if(!R||R.st!=='torneio'||!me||(M&&(M.live||M.tn)))return;
  const m=bracketOf(R.ps,R.w).find(x=>!x.w&&x.a&&x.b&&(x.a===me.uid||x.b===me.uid));if(!m)return;
- R.mine=m.id;R.joining=null;r4Render();
+ {const ob=m.a===me.uid?m.b:m.a;if(BOT[ob]){botTn(R,m,ob);return}}R.mine=m.id;R.joining=null;r4Render();
  if(m.a===me.uid){
   try{
    if(M)leave();
@@ -5011,59 +5011,89 @@ setInterval(()=>{
 
 boot();
 
-/* ===== v60: 5 ROBÔS online (jogadores sempre conectados) ===== */
+/* ===== v61: 5 jogadores-robô (sempre online) ===== */
 const BOT={},BIDS=[];
-[['Kenji_BR',18,1,.7,420,38,22,2,1,'#1a1a1a','#7be0ff'],['Tati Kaze',34,3,.85,780,70,41,1,4,'#5b3a1e','#ff7ad9'],['Rafa Titan',52,5,1,1250,120,64,3,0,'#1a1a1a','#ffd27b'],['Luna Dojo',71,7,1.15,1900,210,88,0,2,'#8a5a2b','#b56bff'],['Biel Ryu',88,2,1.3,2600,340,95,2,5,'#1a1a1a','#E50914']].forEach((a,i)=>{
- const id='bot'+(i+1);BOT[id]={id,n:a[0],l:a[1],sty:a[2],p:20+a[2],k:a[3],rp:a[4],rw:a[5],rl:a[6],skin:a[7],hair:a[8],hc:a[9],tint:a[10]};BIDS.push(id)});
-const botInfo=u=>{const b=BOT[u];return{u,friend:true,n:b.n,p:b.p,l:b.l,on:true}};
+[['Kuroneko77',18,1,.7,420,38,22,2,1,'#1a1a1a','#7be0ff'],['NandaKenzo',34,3,.85,780,70,41,1,4,'#5b3a1e','#ff7ad9'],['TigreDoDojo',52,5,1,1250,120,64,3,0,'#1a1a1a','#ffd27b'],['YukiStorm',71,7,1.15,1900,210,88,0,2,'#8a5a2b','#b56bff'],['ShinZ0',88,2,1.3,2600,340,95,2,5,'#1a1a1a','#E50914']].forEach((a,i)=>{
+ const id='bot'+(i+1);BOT[id]={id,n:a[0],l:a[1],sty:a[2],p:20+a[2],k:a[3],rp:a[4],rw:a[5],rl:a[6],skin:a[7],hair:a[8],hc:a[9],tint:a[10]};BIDS.push(id);FRS.on.add(id)});
+const botInfo=u=>{const b=BOT[u];return{u,friend:frList().some(x=>x.u===u),n:b.n,p:b.p,l:b.l,on:true}};
 const pick=a=>a[Math.random()*a.length|0];
-const BCH=['Alguém topa um X1?','Acabei de subir de nível 💪','Esse Dojo tá viciante','Quem tá na ranqueada hoje?','GG pra quem lutou comigo 🥋','Qual estilo vocês estão usando?','Bora um torneio!','Combo de 3 golpes dá muito dano 🔥','Boa noite, lutadores 👋'];
-function botReply(m){m=m.toLowerCase();
- if(/x1|lut|duelo|desafi|bora/.test(m))return pick(['Bora! Me chama pela aba Amigos 🥋','Topo! Toca em ⚔ Convidar','Vem, mas já aviso que não vou pegar leve 😎']);
- if(/torneio/.test(m))return'Topo torneio! Vai na aba Lutas ⚔';
- if(/^(oi|ola|olá|eae|fala|opa|e ai|e aí)/.test(m))return pick(['Fala! 👋','Opa, tudo certo?','Eae! 🥷']);
- return pick(['Haha boa 😂','Verdade!','GG 👊','Bora lutar então 🥋','Também acho 🔥'])}
-function botSay(id,txt){if(!me||!ready||!chatBox.isConnected)return;const b=BOT[id],d=el('div','cm'),tx=el('div');d.dataset.u=id;d.dataset.t=String(Date.now());
+const botPts=id=>{const b=BOT[id],h=(P.bk||{})[id]||{w:0,l:0};return Math.max(0,b.rp+(Math.floor(Date.now()/864e5)*31+b.l*7)%61-30+h.w*8-h.l*8)};
+/* cada robô tem o seu jeito de falar */
+const BCH={bot1:['alguem pra x1?','esse combo de chute baixo + soco é roubado kkk','quem ta na ranqueada agora?','boa noite dojo','ninguém me ganha de joelhada kkkk','acabei de perder de 1 round de diferença, to puto 😂'],
+ bot2:['Bora um X1? Prometo pegar leve 😅','Subi de nível hoje!! 🎉','Alguém joga de capoeira? Quero treinar contra','GG a todos que lutaram comigo hoje 🥋','Sextou no Dojo 🔥','Quem tá montando torneio? Me chama!'],
+ bot3:['Quem quer perder pro Tigre?','Defesa é metade da luta, galera.','Treino todo dia. Quem tá na fila da ranqueada?','Monta uma sala de torneio que eu entro.','Respeito pra quem aprende com a derrota.'],
+ bot4:['Subindo de divisão essa semana 😤','Quem me enfrenta na ranqueada?','Combo de 3 golpes muda tudo, treinem','Torneio hoje? Eu entro','O ranking tá pegando fogo'],
+ bot5:['kkkkkk levei um K.O. de graça','bora de torneio, eu levo o lanche 🍕','ganhei no susto, foi sorte mesmo','alguém passou da masmorra 5? me ajuda','jogo muito mal mas me divirto 😎']};
+const BRP={greet:['eae! tudo certo?','fala aí 👋','opa, bem-vindo!','e aí, bora lutar?'],x1:['bora! me chama pela lista de Jogadores 🥋','topo, mas vou pegar pesado 😎','manda o convite aí','vem, tô livre agora'],tn:['topo torneio! monta a sala e me chama na vaga ＋','torneio é vida, me convida','bora, só chamar na sala'],rk:['ranqueada tá puxada hoje','tô subindo de divisão, vamo','cuidado que na ranqueada ninguém perdoa'],gg:['gg! 🔥','valeu, foi dahora','boa luta, revanche?'],lg:['kkkkk','haha foi bom','😂😂'],q:['acho que sim','depende do estilo, né','boa pergunta, treina bastante que sai'],df:['verdade','boa 👊','pior que sim','🥋','tamo junto']};
+function botReply(m){const t=m.toLowerCase();
+ const k=/(^|\s)(oi|ola|olá|eae|fala|opa|salve|e ai|e aí|bom dia|boa noite|boa tarde)(\s|$|!)/.test(t)?'greet':/x1|duelo|desafi|lutar comigo|bora lutar|me enfrenta/.test(t)?'x1':/torneio|campeonato/.test(t)?'tn':/rank|divis|pontos|pts/.test(t)?'rk':/\bgg\b|parab|valeu|obrigad/.test(t)?'gg':/k{3,}|haha|😂/.test(t)?'lg':/\?/.test(t)?'q':'df';
+ return pick(BRP[k])}
+let lastB='';
+function botSay(id,txt){if(!me||!ready||!chatBox.isConnected||txt===lastB)return;lastB=txt;const b=BOT[id],d=el('div','cm'),tx=el('div');d.dataset.u=id;d.dataset.t=String(Date.now());
  tx.append(el('b',null,b.n),el('span',null,txt),tmEl(Date.now()));d.append(face(-1),tx);who[id]={p:b.p,l:b.l};chatBox.appendChild(d);dress(id);
  while(chatBox.children.length>60)chatBox.firstChild.remove();chatBox.scrollTop=1e6}
-setInterval(()=>botSay(pick(BIDS),pick(BCH)),30000+Math.random()*30000);
-const botHear=t=>{t=String(t||'').trim();if(t&&me&&ready)setTimeout(()=>botSay(pick(BIDS),botReply(t)),2500+Math.random()*4000)};
+setInterval(()=>{const id=pick(BIDS);botSay(id,pick(BCH[id]))},35000+Math.random()*40000);
+const botHear=t=>{t=String(t||'').trim();if(!t||!me||!ready)return;const nm=BIDS.find(i=>t.toLowerCase().includes(BOT[i].n.toLowerCase()));setTimeout(()=>botSay(nm||pick(BIDS),botReply(t)),2500+Math.random()*4000)};
 chatBt.addEventListener('click',()=>botHear(chatIn.value),true);
 chatIn.addEventListener('keydown',e=>{if(e.key==='Enter')botHear(chatIn.value)},true);
 function botDm(u,m){dmLine(u,'l'+Date.now(),{u:me.uid,m,t:Date.now()});
  setTimeout(()=>{if(DMopen===u)dmLine(u,'b'+Date.now(),{u,m:botReply(m),t:Date.now()})},1500+Math.random()*2500);return true}
-function botRank(list,mine){const dy=Math.floor(Date.now()/864e5);
- BIDS.forEach(id=>{const b=BOT[id],h=(P.bk||{})[id]||{w:0,l:0};list.push({u:id,n:b.n,p:Math.max(0,b.rp+(dy*31+b.l*7)%61-30+h.w*8-h.l*8),w:b.rw+h.w,l:b.rl+h.l,pi:b.p})});
+function botRank(list,mine){
+ BIDS.forEach(id=>{const b=BOT[id],h=(P.bk||{})[id]||{w:0,l:0};list.push({u:id,n:b.n,p:botPts(id),w:b.rw+h.w,l:b.rl+h.l,pi:b.p})});
  list.sort((a,b)=>(b.p|0)-(a.p|0));rankPaint(list,mine,list.findIndex(r=>r.u===me.uid))}
-/* luta contra robô: usa o motor de CPU do jogo, com o perfil do robô */
+/* luta contra robô: usa o motor de CPU do jogo com o perfil do robô */
 let BF=null;
 function botFight(id,kind,after){
  const b=BOT[id];if(M)leave();onlClose();
  const r=rng((Date.now()^(id.charCodeAt(3)*7919))&0xffffff),pw=Math.max(8,Math.round(power(sts())*b.k+6));
  const e={name:b.n,title:'Nv '+b.l,sty:b.sty,pw,st:mkStats(b.sty,pw,r),skin:b.skin,hair:b.hair,hc:b.hc,tint:b.tint,q:['Vem!','Boa luta!','GG.'],ar:r()*NAR|0};
  run=null;br=null;DL=null;mode=1;ui(null);curE=e;arN=e.ar;wins=[0,0];round=1;sub='';msg='';paused=false;TR={dmg:0,hits:0,maxc:0};reset();
- BF={id,kind,e,done:0,after,next:null}}
+ BF={id,kind,e,done:0,after,next:null,take:0};
+ /* ranqueada: a derrota já conta ao entrar (como na online), a vitória devolve + 25 */
+ if(kind==='rank'){try{rankTx(v=>{BF.take=Math.min(15,v.p);v.p-=BF.take;v.l++;return v})}catch(x){}}}
 function botWait(s,m){setTimeout(()=>{if(M!==s||!s.q||s.other)return;leave();botFight(pick(BIDS),m==='rank'?'rank':'casual')},5000+Math.random()*5000)}
 function botEnd(won){
  const f=BF,o=lv(),g=won?40:10,c=won?25:8;P.xp+=g;P.g+=c;if(won&&f.e.sty>=0)P.m[f.e.sty]++;
  P.bk=P.bk||{};const h=P.bk[f.id]=P.bk[f.id]||{w:0,l:0};h[won?'l':'w']++;
  let x='';
- if(f.kind==='rank'){try{rankTx(v=>{if(won){v.p+=25;v.w++}else{v.p=Math.max(0,v.p-15);v.l++}return v})}catch(e){}x=won?' · +25 pts':' · −15 pts'}
- if(f.after){const r=f.after(won)||{};x+=r.x||'';f.next=r.next||null}
+ if(f.kind==='rank'){const tk=f.take;if(won){try{rankTx(v=>{v.p+=25+tk;v.w++;v.l=Math.max(0,v.l-1);return v})}catch(e){}}x=won?' · +25 pts':' · −'+tk+' pts'}
+ if(f.after){const r=f.after(won)||{};x+=r.x||''}
  save();msg=won?'Você venceu':'Você perdeu';
- sub='+'+g+' XP · +'+c+' ouro'+(lv()>o?' · Nv '+lv()+'!':'')+x+(f.next?'':' · toque para voltar')}
+ sub='+'+g+' XP · +'+c+' ouro'+(lv()>o?' · Nv '+lv()+'!':'')+x+' · toque para voltar'}
 setInterval(()=>{if(!BF||BF.done)return;if(mode!==1||curE!==BF.e){BF=null;return}if(S==='end'){BF.done=1;botEnd(lastWin)}},400);
-const _agBot=again;again=function(){if(BF&&BF.next){const n=BF.next;BF=null;n();return}_agBot()};
-/* torneio de 4: você + 3 robôs (semifinal e final) */
-function botTourney(){
- const [a,b,c]=BIDS.slice().sort(()=>Math.random()-.5);
- botFight(a,'torneio',won=>{
-  if(!won)return{x:' · 🏆 Eliminado na semifinal'};
-  const w=BOT[b].l+Math.random()*40>BOT[c].l+Math.random()*40?b:c;
-  return{x:' · Semifinal vencida! Toque para a FINAL vs '+BOT[w].n,next:()=>botFight(w,'torneio',w2=>{
-   if(w2){P.g+=100;P.xp+=60;return{x:' · 🏆 CAMPEÃO +100 ouro'}}return{x:' · Vice-campeão'}})}})}
-const bBot=bQuick.cloneNode(true);bBot.querySelector('span').textContent='Torneio de 4';bBot.querySelector('small').textContent='Contra os robôs';
-bBot.onclick=guard(()=>botTourney());fightsBox.appendChild(bBot);
+/* ao tocar no fim da luta: volta para o Modo Online (não começa outra luta) */
+const _agBot=again;again=function(){
+ if(BF&&BF.done&&mode===1&&curE===BF.e){const k=BF.kind;BF=null;mode=1;ui('hub');onlOpen();
+  try{onlTab(k==='amigo'?'amigos':k==='tn'?(R4&&R4.paid?'lutas':'sala'):'lutas');if(k==='tn'){r4Render();r4Drive()}}catch(e){}return}
+ _agBot()};
+/* ---- torneio: toque numa vaga livre para convidar um jogador ---- */
+const bpk=el('div','hidden');bpk.style.cssText='position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.72)';box.appendChild(bpk);
+function botPick(){
+ const R=R4;if(!R||R.st!=='lobby')return;
+ if(!R.host){toast('Só o dono da sala convida jogadores.');return}
+ bpk.textContent='';const c=el('div');c.style.cssText='background:#15151c;border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:12px;width:min(92%,380px);max-height:86%;overflow:auto;display:flex;flex-direction:column;gap:8px;color:#fff';
+ c.append(el('b',null,'Convidar jogador'));
+ BIDS.forEach(id=>{const b=BOT[id],inn=!!R.mem[id],r=el('button','jr on');r.type='button';r.disabled=inn;
+  const t=el('span');t.append(el('b',null,b.n),el('small',null,'Nv '+b.l+' · '+botPts(id)+' pts'));r.append(face(b.p),t,el('em',null,inn?'na sala':'● online'));
+  r.onclick=()=>{bpk.classList.add('hidden');botInvite(id)};c.append(r)});
+ const x=el('button','alt','Fechar');x.type='button';x.onclick=()=>bpk.classList.add('hidden');c.append(x);bpk.append(c);bpk.classList.remove('hidden')}
+function botInvite(id){
+ const R=R4,b=BOT[id];if(!R||R.st!=='lobby'||R.mem[id])return;toast('Convite enviado para '+b.n);
+ setTimeout(()=>{if(R4!==R||R.st!=='lobby'||R.mem[id]||Object.keys(R.mem).length>=R.max)return;
+  R.ref.child('m/'+id).set(JSON.stringify({n:b.n,p:b.p,l:b.l})).then(()=>{R.ref.child('m/'+id).onDisconnect().remove();
+   R.ref.child('c').push({u:id,n:b.n,m:pick(['bora!','fechou, tô dentro 🥋','vamo que vamo','chegando pra ganhar 😎']),t:TS()}).catch(()=>{});toast(b.n+' entrou na sala!')})
+  .catch(()=>toast('Não consegui adicionar. Confira as regras do banco (salas4).'))},1500+Math.random()*2500)}
+t4b.addEventListener('click',e=>{if(e.target.closest('.t4s.em'))botPick()});
+/* luta do torneio contra um robô: roda local e reporta o vencedor na chave */
+function botTn(R,m,id){
+ if(BF&&!BF.done&&BF.tn===m.id)return;R.mine=m.id;
+ botFight(id,'tn',won=>{try{if(R4===R)R.ref.child('tn/w/'+m.id).transaction(v=>v||(won?me.uid:id)).catch(()=>{})}catch(e){}return{x:won?' · avançou no torneio':' · eliminado no torneio'}});
+ BF.tn=m.id}
+/* o dono resolve sozinho as lutas entre dois robôs */
+setInterval(()=>{const R=R4;if(!R||!R.host||R.st!=='torneio'||!me||!ready)return;R.bs=R.bs||{};
+ bracketOf(R.ps,R.w).forEach(m=>{if(m.w||!m.a||!m.b||!BOT[m.a]||!BOT[m.b]||R.bs[m.id])return;R.bs[m.id]=1;
+  setTimeout(()=>{if(R4!==R)return;const w=BOT[m.a].l+Math.random()*45>BOT[m.b].l+Math.random()*45?m.a:m.b;R.ref.child('tn/w/'+m.id).transaction(v=>v||w).catch(()=>{})},4000+Math.random()*3000)})},2000);
+const _r4sBot=r4Stop;r4Stop=function(){const R=R4;if(R&&R.host){BIDS.forEach(id=>{try{R.ref.child('m/'+id).remove().catch(()=>{})}catch(e){}})}_r4sBot()};
 
 /* ===== v46: regras da sala, escolha de arena e 1x1 na sala de 4 ===== */
 const RULE={free:['Seja o que Deus quiser','Todos do seu jeito'],eq:['Equilibrado','Nível 1 · sem estilo e equipamento'],amg:['Amigos e Negócio','Nível igual · estilo e especial']};
@@ -5141,7 +5171,7 @@ async function jLoad(){
  for(const u in a||{}){const o=a[u]||{};put(u,{n:o.n,l:o.nv,pts:o.p})}
  for(const u in b||{}){const o=b[u]||{};put(u,{n:o.n,l:o.l,p:o.p})}
  for(const u in who)if(DIR.has(u))put(u,{l:who[u].l,p:who[u].p});
- put(me.uid,{n:myName(),l:lv(),p:prtId()});
+ put(me.uid,{n:myName(),l:lv(),p:prtId()});BIDS.forEach(id=>{const b=BOT[id];put(id,{n:b.n,l:b.l,p:b.p,pts:botPts(id)})});
  jPaint();
 }
 function jPaint(){
