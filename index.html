@@ -2819,7 +2819,7 @@ function tick(){
    else{const w=A.hp>B.hp?0:1;wins[w]++;msg=(A.ko||B.ko)?'K.O.':'Tempo!'}
   }
  }else if(S==='over'&&T>150){
-  if(wins[0]>=need||wins[1]>=need){S='end';lastWin=wins[0]>=need;const n=[P.nm||'Você',mode==1?(curE?curE.name:'CPU'):'Jogador 2'];msg=n[lastWin?0:1]+' venceu';sub=!run?'Toque para jogar de novo':(lastWin?'Vitória':'Derrota')+' · toque para voltar';sub+=gainXP(lastWin);if(curE&&mode===1)bubble(B,curE.q[lastWin?2:1],200);if(run&&lastWin){if(run.t==='story'){if(run.n>=P.s){P.sp++;sub+=' · +1 Giro';const ag=ACTEND[run.n];if(ag){P.gm=(P.gm|0)+ag;sub+=' · +'+ag+' gemas'}}P.s=Math.max(P.s,run.n+1)}else P.t=Math.max(P.t,run.n+1);save()}}
+  if(wins[0]>=need||wins[1]>=need){S='end';lastWin=wins[0]>=need;const n=[P.nm||'Você',mode==1?(curE?curE.name:'CPU'):'Jogador 2'];msg=n[lastWin?0:1]+' venceu';sub=!run?'Toque para voltar':(lastWin?'Vitória':'Derrota')+' · toque para voltar';sub+=gainXP(lastWin);if(curE&&mode===1)bubble(B,curE.q[lastWin?2:1],200);if(run&&lastWin){if(run.t==='story'){if(run.n>=P.s){P.sp++;sub+=' · +1 Giro';const ag=ACTEND[run.n];if(ag){P.gm=(P.gm|0)+ag;sub+=' · +'+ag+' gemas'}}P.s=Math.max(P.s,run.n+1)}else P.t=Math.max(P.t,run.n+1);save()}}
   else{round++;reset()}
  }
  anim(A,B);anim(B,A)
@@ -5244,7 +5244,7 @@ const BOTS=[['Sucata',20],['Parafuso',60],['Faísca',120],['Pistão',200],['Turb
 const divOf=p=>RKN[tierI(p)];
 const cpData=()=>P.rkc||(P.rkc={p:0,w:0,l:0});
 const botNext=p=>{const i=BOTS.findIndex(b=>b[1]>p);return i<0?BOTS.length-1:i};
-let CPR=null;
+let CPR=null,RKF=null;
 const BOTP=[1,3,5,7,9,11,13,15,17,19];
 const cpAv=(id,c)=>{const a=el('i','rav'+(c?' '+c:''));if(prtOk(id))a.innerHTML=prtImg(id,'avi');else a.textContent=(String(myName()||'?').trim()[0]||'?').toUpperCase();return a};
 function cpList(host,fight){
@@ -5274,7 +5274,7 @@ function cpFight(){
  /* a derrota é contada ao entrar (como na online): sair no meio não escapa */
  d.p-=take;d.l++;save();
  CPR={i,take,from:_from,done:false,e:{name:BOTS[i][0],title:'Rival ranqueado',sty:i%10,pw:0,st:Array(8).fill(7+i),skin:i%6,hair:0,hc:'#9aa4b2',tint:['#8a8f99','#4aa3ff','#34c06a','#b27df0','#ff7a45'][i%5],ar:Math.random()*NAR|0,q:['Bip. Iniciando combate.','Alvo neutralizado.','Bip… falha no sistema.']}};
- run=null;br=null;DL=null;mode=1;ui(null);paused=false;msg='';restart();
+ RKF=CPR;run=null;br=null;DL=null;mode=1;ui(null);paused=false;msg='';restart();
 }
 const _mkc=mkCpu;mkCpu=function(){return CPR?CPR.e:_mkc()};
 const _rs47=reset;
@@ -5287,13 +5287,20 @@ reset=function(keep){
 const _tk47=tick;
 tick=function(){
  _tk47();
- const c=CPR;if(!c||c.done||mode!==1||S!=='end')return;
+ const c=RKF;if(!c||c.done||mode!==1||S!=='end'||curE!==c.e)return;
  c.done=true;const d=cpData();
  if(lastWin){d.p+=25+c.take;d.w++;d.l=Math.max(0,d.l-1)}
  sub=(lastWin?'Vitória · +25 pts':'Derrota · −'+c.take+' pts')+' · '+divOf(d.p)+' '+d.p+' · toque para voltar';save();
 };
 const _ag47=again;
-again=function(){if(CPR&&mode===1){CPR=null;ui('menu');return}_ag47()};
+again=function(){if(CPR&&mode===1){CPR=null;RKF=null;ui('menu');return}_ag47()};
+/* v60: UMA luta por vez. Ao tocar no fim: ranqueada/robô online registra o resultado e volta; luta contra CPU volta ao menu (não recomeça sozinha) */
+const _ag60=again;
+again=function(){
+ if(mode===1&&!run&&!(M&&M.live)){
+  if(BF&&curE===BF.e){if(!BF.done){BF.done=1;botEnd(lastWin)}_ag60();return}
+  CPR=null;RKF=null;ui('menu');return}
+ _ag60()};
 const _ui47=ui;
 ui=function(n){if(n){CPR=null}_ui47(n)};
 /* botão no menu de Luta: funciona sem internet e sem conta */
